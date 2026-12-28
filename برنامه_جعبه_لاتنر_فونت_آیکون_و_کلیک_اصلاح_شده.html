@@ -1237,4 +1237,69 @@ if(typeof oldPersist==='function'&&!oldPersist.__dualFontWrapped){
 })();
 </script>
 
+<style id="nested-library-levels-style">
+.collection-node-head .actions .nested-add{padding:7px 10px;font-size:12px;border-style:dashed;color:var(--cyan)}
+.collection-node-head .actions{flex-wrap:wrap}
+@media(max-width:650px){.collection-node-head .actions{width:100%}.collection-node-head .actions button{flex:1 1 auto}}
+</style>
+<script id="nested-library-levels-v2">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+function parentOf(c){return c?.parent||c?.parentId||null}
+function collectionPath(c){
+ const parts=[],seen=new Set();let cur=c;
+ while(cur&&!seen.has(cur.id)){seen.add(cur.id);parts.unshift(String(cur.name||''));cur=(state.collections||[]).find(x=>x.id===parentOf(cur))}
+ return parts.join(' / ');
+}
+function decorateParentOptions(){
+ const sel=$('cParent');if(!sel)return;
+ [...sel.options].forEach(opt=>{
+  if(!opt.value){opt.textContent='بدون والد (مجموعه اصلی)';return}
+  const c=(state.collections||[]).find(x=>x.id===opt.value);
+  if(c){const depth=collectionPath(c).split(' / ').length-1;opt.textContent='　'.repeat(Math.min(depth,6))+'↳ '+collectionPath(c)}
+ });
+}
+const originalNewCollection=window.newCollection;
+if(typeof originalNewCollection==='function'&&!originalNewCollection.__nestedLevels){
+ const wrapped=function(parentId=''){
+  originalNewCollection.apply(this,arguments);
+  const sel=$('cParent');
+  if(sel){
+   decorateParentOptions();
+   if(parentId&&[...sel.options].some(o=>o.value===parentId))sel.value=parentId;
+  }
+  const title=$('modalTitle');if(title&&parentId)title.textContent='ساخت زیرمجموعه';
+ };
+ wrapped.__nestedLevels=true;window.newCollection=wrapped;
+}
+window.createNestedCollection=function(parentId){
+ const parent=(state.collections||[]).find(c=>c.id===parentId);
+ if(!parent)return window.toast?.('مجموعه والد پیدا نشد.');
+ window.newCollection(parentId);
+};
+const originalRender=window.renderLibrary;
+if(typeof originalRender==='function'&&!originalRender.__nestedLevels){
+ const wrapped=function(...args){
+  const result=originalRender.apply(this,args);
+  const host=$('collectionList');if(!host)return result;
+  host.querySelectorAll('.collection-node').forEach(node=>{
+   if(node.querySelector(':scope > .collection-node-head .nested-add'))return;
+   const id=node.getAttribute('data-cnode');
+   const actions=node.querySelector(':scope > .collection-node-head .actions');
+   if(!id||!actions)return;
+   const btn=document.createElement('button');
+   btn.type='button';btn.className='nested-add';btn.textContent='＋ زیرمجموعه';
+   btn.title='ساخت یک سطح پایین‌تر در همین مجموعه';
+   btn.addEventListener('click',()=>window.createNestedCollection(id));
+   actions.insertBefore(btn,actions.firstChild);
+  });
+  return result;
+ };
+ wrapped.__nestedLevels=true;window.renderLibrary=wrapped;
+}
+setTimeout(()=>{decorateParentOptions();window.renderLibrary?.()},220);
+})();
+</script>
+
 </body></html>
