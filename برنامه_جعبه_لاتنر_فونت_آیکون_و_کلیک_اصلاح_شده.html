@@ -965,7 +965,7 @@ const nav=document.querySelector('#nav [data-page="study"]');if(nav)nav.remove()
 const study=document.getElementById('study');if(study)study.remove();
 document.querySelectorAll('button[onclick*="go(\\'study\\')"]').forEach(b=>{b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")});
 const oldGo=window.go;if(typeof oldGo==='function')window.go=function(p,...a){return oldGo.call(this,p==='study'?'tests':p,...a)};
-function children(parent){return (window.state?.collections||[]).filter(c=>(c.parent||c.parentId||null)===(parent||null))}
+function children(parent){const cols=(typeof state!=='undefined'&&state.collections)||[];return cols.filter(c=>(c.parent||c.parentId||null)===(parent||null))}
 function nodeHtml(c){
  const kids=children(c.id),own=(state.cards||[]).filter(x=>x.collection===c.id).length+(state.contents||[]).filter(x=>x.collection===c.id).length;
  let s='<div class="collection-node" data-cnode="'+esc(c.id)+'"><div class="collection-node-head"><div class="collection-node-title">';
@@ -999,9 +999,13 @@ if(typeof oldOpen==='function')window.openCard=function(collection,...a){
 const oldSave=window.saveCard;
 window.saveCardAndNew=async function(){
  const col=$('newCollection')?.value||'',type=$('newType')?.value||'flash';
+ const beforeCards=(state.cards||[]).length,beforeContents=(state.contents||[]).length;
  if(typeof oldSave!=='function')return;
  await oldSave.call(this);
- setTimeout(()=>{if($('modal')){window.openCard(col);if($('newType')){$('newType').value=type;window.toggleCardFields?.()}}},80);
+ const saved=(state.cards||[]).length>beforeCards||(state.contents||[]).length>beforeContents;
+ if(!saved)return;
+ window.openCard(col);
+ if($('newType')){$('newType').value=type;window.toggleCardFields?.()}
 };
 /* Build a hierarchical multi-select picker for combined tests. */
 let selected=new Set();
