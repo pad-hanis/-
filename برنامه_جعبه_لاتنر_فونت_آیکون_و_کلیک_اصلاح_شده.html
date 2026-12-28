@@ -1177,12 +1177,11 @@ function applyDualFonts(){
  const p=prefs(),styleId='dualLanguageFontFaces';$(styleId)?.remove();
  const face=(family,local,data,range)=>{
   const src=data?'url("'+data+'")':'local("'+esc(local)+'")';
-  return '@font-face{font-family:"'+family+'";src:'+src+';font-style:normal;font-weight:100 900;unicode-range:'+range+'}';
+  return '@font-face{font-family:"'+family+'";src:'+src+';font-style:normal;font-weight:normal;unicode-range:'+range+'}';
  };
  const latin='U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF';
  const arabic='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669,U+06F0-06F9';
  const css=face('StudyDualFont',p.englishFont,p.englishFontData,latin)+face('StudyDualFont',p.persianFont,p.persianFontData,arabic)+
- '@font-face{font-family:"StudyDualFont";src:local("Tahoma");unicode-range:U+0000-10FFFF}'+
  'body,body *{font-family:"StudyDualFont",Tahoma,"Segoe UI",sans-serif!important}';
  const st=document.createElement('style');st.id=styleId;st.textContent=css;document.head.append(st);
 }
