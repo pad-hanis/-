@@ -963,14 +963,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* Hide only the study UI; retain all stored learning data and settings. */
 const nav=document.querySelector('#nav [data-page="study"]');if(nav)nav.remove();
 const study=document.getElementById('study');if(study)study.remove();
-document.querySelectorAll('button[onclick*="go(\\'study\\')"]').forEach(b=>{b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")});
+document.querySelectorAll('button[onclick]').forEach(b=>{if(b.getAttribute('onclick').includes("go('study')")){b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")}});
 const oldGo=window.go;if(typeof oldGo==='function')window.go=function(p,...a){return oldGo.call(this,p==='study'?'tests':p,...a)};
 function children(parent){const cols=(typeof state!=='undefined'&&state.collections)||[];return cols.filter(c=>(c.parent||c.parentId||null)===(parent||null))}
 function nodeHtml(c){
  const kids=children(c.id),own=(state.cards||[]).filter(x=>x.collection===c.id).length+(state.contents||[]).filter(x=>x.collection===c.id).length;
  let s='<div class="collection-node" data-cnode="'+esc(c.id)+'"><div class="collection-node-head"><div class="collection-node-title">';
- s+=kids.length?'<button type="button" class="collection-toggle" aria-expanded="false" onclick="toggleCollectionTree(\\''+esc(c.id)+'\\',this)">＋</button>':'<span style="display:inline-block;width:34px"></span>';
- s+='<span>'+(esc(c.icon||'📘'))+'</span><div><b>'+esc(c.name)+'</b><br><small>'+fa(own)+' مورد مستقیم · '+(kids.length?fa(kids.length)+' زیرمجموعه':'بدون زیرمجموعه')+'</small></div></div><div class="actions"><button onclick="openCard(\\''+esc(c.id)+'\\')">＋ محتوا</button><button onclick="renameCollection(\\''+esc(c.id)+'\\')">ویرایش</button><button class="danger" onclick="requestDelete(\\'collection\\',\\''+esc(c.id)+'\\')">حذف</button></div></div>';
+ s+=kids.length?'<button type="button" class="collection-toggle" aria-expanded="false" onclick="toggleCollectionTree(\''+esc(c.id)+'\',this)">＋</button>':'<span style="display:inline-block;width:34px"></span>';
+ s+='<span>'+(esc(c.icon||'📘'))+'</span><div><b>'+esc(c.name)+'</b><br><small>'+fa(own)+' مورد مستقیم · '+(kids.length?fa(kids.length)+' زیرمجموعه':'بدون زیرمجموعه')+'</small></div></div><div class="actions"><button onclick="openCard(\''+esc(c.id)+'\')">＋ محتوا</button><button onclick="renameCollection(\''+esc(c.id)+'\')">ویرایش</button><button class="danger" onclick="requestDelete(\'collection\',\''+esc(c.id)+'\')">حذف</button></div></div>';
  if(kids.length)s+='<div class="collection-children" id="collection-children-'+esc(c.id)+'" hidden>'+kids.map(nodeHtml).join('')+'</div>';
  return s+'</div>';
 }
@@ -978,7 +978,7 @@ window.toggleCollectionTree=(id,b)=>{const el=$('collection-children-'+id);if(!e
 const oldLibrary=window.renderLibrary;
 window.renderLibrary=function(){
  if(typeof oldLibrary==='function')oldLibrary();
- const host=$('collectionList');if(!host||!window.state)return;
+ const host=$('collectionList');if(!host||typeof state==='undefined')return;
  const q=($('searchLibrary')?.value||'').trim().toLowerCase(),filter=$('filterCollection')?.value||'';
  let roots=children(null);
  if(filter)roots=roots.filter(c=>c.id===filter);
