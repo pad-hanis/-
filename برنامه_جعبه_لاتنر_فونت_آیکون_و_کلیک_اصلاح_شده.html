@@ -1169,6 +1169,10 @@ function prefs(){state.settings=state.settings||{};const p=state.settings;
  if(!p.persianFont)p.persianFont=p.appFont&&p.appFont!=='custom'?p.appFont:'IranNastaliq';
  if(!p.englishFont)p.englishFont='Tahoma';
  if(!p.persianFontData&&p.appFont==='custom'&&p.customFontData)p.persianFontData=p.customFontData;
+ if(!Number.isFinite(+p.persianFontSize))p.persianFontSize=15;
+ if(!Number.isFinite(+p.englishFontSize))p.englishFontSize=15;
+ p.persianFontSize=Math.max(12,Math.min(22,+p.persianFontSize));
+ p.englishFontSize=Math.max(12,Math.min(22,+p.englishFontSize));
  return p;
 }
 function makeSelect(id,value){
@@ -1183,7 +1187,7 @@ function applyDualFonts(){
  const latin='U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF';
  const arabic='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669,U+06F0-06F9';
  const css=face('StudyDualFont',p.englishFont,p.englishFontData,latin)+face('StudyDualFont',p.persianFont,p.persianFontData,arabic)+
- 'body,body *{font-family:"StudyDualFont",Tahoma,"Segoe UI",sans-serif!important}';
+ 'body,body *{font-family:"StudyDualFont",Tahoma,"Segoe UI",sans-serif!important}body{font-size:'+p.persianFontSize+'px!important}[lang="en"],[dir="ltr"]{font-size:'+p.englishFontSize+'px!important}';
  const st=document.createElement('style');st.id=styleId;st.textContent=css;document.head.append(st);
 }
 function refresh(){
@@ -1194,6 +1198,10 @@ function refresh(){
  if($('englishFontFile'))$('englishFontFile').value='';
  if($('persianFontFileName'))$('persianFontFileName').textContent=p.persianFontData?'فونت فارسی بارگذاری شده است':'فونت فارسی از فونت‌های نصب‌شده انتخاب می‌شود.';
  if($('englishFontFileName'))$('englishFontFileName').textContent=p.englishFontData?'فونت انگلیسی بارگذاری شده است':'فونت انگلیسی از فونت‌های نصب‌شده انتخاب می‌شود.';
+ if($('persianFontSize'))$('persianFontSize').value=p.persianFontSize;
+ if($('englishFontSize'))$('englishFontSize').value=p.englishFontSize;
+ if($('persianFontSizeValue'))$('persianFontSizeValue').textContent=p.persianFontSize+'px';
+ if($('englishFontSizeValue'))$('englishFontSizeValue').textContent=p.englishFontSize+'px';
 }
 function installPanel(){
  if(!$('settings')||$('dualLanguageFontPanel'))return;
@@ -1202,6 +1210,7 @@ function installPanel(){
  panel.innerHTML='<h2>تنظیم جداگانه فونت فارسی و انگلیسی</h2><p class="muted">فونت فارسی فقط برای حروف فارسی و عربی و فونت انگلیسی برای حروف لاتین اعمال می‌شود؛ حتی اگر هر دو زبان در یک جمله باشند.</p><div class="font-choice-grid">'+
  '<div class="font-choice-card"><h3>فونت فارسی</h3><div class="field"><label for="persianFontSelect">انتخاب فونت فارسی</label>'+makeSelect('persianFontSelect',p.persianFontData?'custom':p.persianFont)+'</div><div class="field"><label for="persianFontFile">بارگذاری فونت فارسی (TTF / OTF / WOFF)</label><input id="persianFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><small id="persianFontFileName" class="muted"></small></div><div class="font-preview" lang="fa" dir="rtl">نمونه متن فارسی: آموزش، یادگیری و واژه‌ها</div></div>'+
  '<div class="font-choice-card"><h3>فونت انگلیسی</h3><div class="field"><label for="englishFontSelect">انتخاب فونت انگلیسی</label>'+makeSelect('englishFontSelect',p.englishFontData?'custom':p.englishFont)+'</div><div class="field"><label for="englishFontFile">بارگذاری فونت انگلیسی (TTF / OTF / WOFF)</label><input id="englishFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><small id="englishFontFileName" class="muted"></small></div><div class="font-preview" lang="en" dir="ltr">English font preview: Vocabulary, Learning, Flashcards</div></div></div>'+
+ '<div class="font-choice-grid" style="margin-top:14px"><div class="font-choice-card"><h3>اندازه متن فارسی</h3><label for="persianFontSize">بزرگ و کوچک کردن نوشته‌های فارسی: <b id="persianFontSizeValue">15px</b></label><input id="persianFontSize" type="range" min="12" max="22" step="1" value="15"></div><div class="font-choice-card"><h3>اندازه متن انگلیسی</h3><label for="englishFontSize">بزرگ و کوچک کردن نوشته‌های انگلیسی: <b id="englishFontSizeValue">15px</b></label><input id="englishFontSize" type="range" min="12" max="22" step="1" value="15"></div></div>'+
  '<div class="actions" style="margin-top:12px"><button type="button" class="primary" id="saveDualFonts">ذخیره و اعمال دو فونت</button><button type="button" id="resetDualFonts">بازنشانی فونت‌ها</button></div><p class="muted">می‌توانی برای هر زبان فونت نصب‌شده را انتخاب کنی یا فایل فونت جداگانه بارگذاری کنی. فایل‌ها در حافظه همین برنامه ذخیره می‌شوند.</p>';
  $('settings').append(panel);
  /* Remove the previous single-font controls so there is only one clear place to manage fonts. */
@@ -1209,6 +1218,8 @@ function installPanel(){
  const legacyWrap=$('customFontWrap');if(legacyWrap)legacyWrap.style.display='none';
  $('saveDualFonts').addEventListener('click',async()=>{
   const p=prefs(),pf=$('persianFontSelect').value,ef=$('englishFontSelect').value;
+  p.persianFontSize=Math.max(12,Math.min(22,+$('persianFontSize').value||15));
+  p.englishFontSize=Math.max(12,Math.min(22,+$('englishFontSize').value||15));
   const pfile=$('persianFontFile').files[0],efile=$('englishFontFile').files[0];
   if(pf==='custom'&&!pfile&&!p.persianFontData)return toast('برای فونت فارسی، فایل فونت را انتخاب کن.');
   if(ef==='custom'&&!efile&&!p.englishFontData)return toast('برای فونت انگلیسی، فایل فونت را انتخاب کن.');
@@ -1223,10 +1234,12 @@ function installPanel(){
   }catch(e){toast('ذخیره فونت‌ها انجام نشد.')}
  });
  $('resetDualFonts').addEventListener('click',async()=>{
-  const p=prefs();p.persianFont='IranNastaliq';p.englishFont='Tahoma';delete p.persianFontData;delete p.englishFontData;delete p.customFontData;
+  const p=prefs();p.persianFont='IranNastaliq';p.englishFont='Tahoma';p.persianFontSize=15;p.englishFontSize=15;delete p.persianFontData;delete p.englishFontData;delete p.customFontData;
   await persist();applyDualFonts();refresh();toast('فونت فارسی و انگلیسی به حالت پیش‌فرض برگشتند.');
  });
  refresh();applyDualFonts();
+ ['persianFontSize','englishFontSize'].forEach(id=>$(id)?.addEventListener('input',()=>{refreshSizeLabels();applyDualFonts()}));
+ function refreshSizeLabels(){if($('persianFontSizeValue'))$('persianFontSizeValue').textContent=$('persianFontSize').value+'px';if($('englishFontSizeValue'))$('englishFontSizeValue').textContent=$('englishFontSize').value+'px'}
 }
 const start=()=>{try{installPanel();applyDualFonts()}catch(e){console.error(e)}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,500),{once:true});else setTimeout(start,500);
