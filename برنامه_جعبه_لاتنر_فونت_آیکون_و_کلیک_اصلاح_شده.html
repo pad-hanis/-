@@ -1043,4 +1043,25 @@ setTimeout(()=>{buildPicker();refreshCount();window.renderLibrary?.()},150);
 })();
 </script>
 
+
+<script id="workspace-final-adjustments">
+(()=>{
+ const header=document.querySelector('.top .actions button.primary[onclick*="go("]');
+ if(header){header.textContent='آزمون ترکیبی';header.setAttribute('onclick',"go('tests')");}
+ const oldGo=window.go;
+ if(typeof oldGo==='function')window.go=function(p,...args){
+   const next=p==='study'?'tests':p;
+   const result=oldGo.call(this,next,...args);
+   if(next==='tests')setTimeout(()=>{const sel=document.getElementById('testCollection');if(sel)sel.value='';window.updateTestCount?.()},0);
+   return result;
+ };
+ /* The combined-test picker is the sole scope selector; clear the legacy single-select filter. */
+ ['startTest','startWrongTest','startKnownTest'].forEach(name=>{
+   const fn=window[name];if(typeof fn!=='function'||fn.__combinedScope)return;
+   const wrapped=function(...args){const sel=document.getElementById('testCollection');const prior=sel?.value;if(sel)sel.value='';try{return fn.apply(this,args)}finally{if(sel)sel.value=prior||''}};
+   wrapped.__combinedScope=true;window[name]=wrapped;
+ });
+})();
+</script>
+
 </body></html>
