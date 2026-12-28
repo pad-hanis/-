@@ -963,6 +963,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* Hide only the study UI; retain all stored learning data and settings. */
 const nav=document.querySelector('#nav [data-page="study"]');if(nav)nav.remove();
 const study=document.getElementById('study');if(study)study.remove();
+const quick=document.querySelector('#dashboard .list .item');if(quick){const b=quick.querySelector('button');const t=quick.querySelector('b'),sm=quick.querySelector('small');if(t)t.textContent='شروع آزمون ترکیبی';if(sm)sm.textContent='تمرین از یک یا چند مجموعه انتخابی';if(b){b.textContent='آزمون';b.setAttribute('onclick',"go('tests')")}}
 document.querySelectorAll('button[onclick]').forEach(b=>{if(b.getAttribute('onclick').includes("go('study')")){b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")}});
 const oldGo=window.go;if(typeof oldGo==='function')window.go=function(p,...a){return oldGo.call(this,p==='study'?'tests':p,...a)};
 function children(parent){const cols=(typeof state!=='undefined'&&state.collections)||[];return cols.filter(c=>(c.parent||c.parentId||null)===(parent||null))}
@@ -981,10 +982,10 @@ window.renderLibrary=function(){
  const host=$('collectionList');if(!host||typeof state==='undefined')return;
  const q=($('searchLibrary')?.value||'').trim().toLowerCase(),filter=$('filterCollection')?.value||'';
  let roots=children(null);
- if(filter)roots=roots.filter(c=>c.id===filter);
+ if(filter)roots=roots.filter(c=>c.id===filter||desc(c.id).has(filter));
  if(q){
   const has=id=>{const c=(state.collections||[]).find(x=>x.id===id);return !!c&&(String(c.name||'').toLowerCase().includes(q)||children(id).some(k=>has(k.id)))};
-  roots=children(null).filter(c=>has(c.id));if(filter)roots=roots.filter(c=>c.id===filter||has(filter));
+  roots=children(null).filter(c=>has(c.id));if(filter)roots=roots.filter(c=>c.id===filter||desc(c.id).has(filter));
  }
  host.classList.add('collection-tree');host.innerHTML=roots.map(nodeHtml).join('')||'<div class="empty">مجموعه‌ای پیدا نشد.</div>';
  if(q)host.querySelectorAll('.collection-node').forEach(el=>{let c=(state.collections||[]).find(x=>x.id===el.dataset.cnode);while(c&&(c.parent||c.parentId)){let p=c.parent||c.parentId,box=$('collection-children-'+p);if(box){box.hidden=false;let b=host.querySelector('[data-cnode="'+CSS.escape(p)+'"] .collection-toggle');if(b){b.textContent='−';b.setAttribute('aria-expanded','true')}}c=(state.collections||[]).find(x=>x.id===p)}});
