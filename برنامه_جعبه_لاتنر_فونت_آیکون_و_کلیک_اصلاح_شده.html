@@ -1314,4 +1314,57 @@ setTimeout(()=>{decorateParentOptions();window.renderLibrary?.()},220);
 })();
 </script>
 
+
+<script id="persistent-test-history-v1">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let sessionResults=new Map(),sessionSource='آزمون معمولی',savingFinish=false;
+function historyStore(){state.testHistory=Array.isArray(state.testHistory)?state.testHistory:[];return state.testHistory}
+function snapshotCard(c){return {id:c.id,front:c.front||'',back:c.back||'',frontAudio:c.frontAudio||'',backAudio:c.backAudio||'',collection:c.collection||'',starred:!!c.starred}}
+function beginSession(label){sessionResults=new Map();sessionSource=label||'آزمون معمولی';savingFinish=false}
+['startTest','startWrongTest','startKnownTest'].forEach(name=>{
+ const original=window[name];if(typeof original!=='function')return;
+ window[name]=function(...args){beginSession(name==='startWrongTest'?'تمرین کارت‌های بلدنبوده':name==='startKnownTest'?'تمرین کارت‌های بلدبودم':'آزمون معمولی');return original.apply(this,args)}
+});
+const originalGrade=window.gradeTest;
+if(typeof originalGrade==='function')window.gradeTest=async function(ok){
+ const c=(window.testQueue||[])[window.testIndex];
+ if(c)sessionResults.set(c.id,{ok:!!ok,side:c._testSide||'front',answeredAt:Date.now()});
+ return originalGrade.apply(this,arguments)
+};
+function renderHistory(){
+ const host=$('testHistoryList');if(!host)return;
+ const records=historyStore();
+ if(!records.length){host.innerHTML='<div class="empty">هنوز آزمونی در تاریخچه ذخیره نشده است.</div>';return}
+ host.innerHTML=records.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="item" style="align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+esc(r.title||'آزمون')+'</b><div class="muted">'+esc(new Date(r.created).toLocaleString('fa-IR'))+' · '+fa(r.total)+' پرسش · <span style="color:var(--green)">بلد بودم '+fa(r.known)+'</span> · <span style="color:var(--red)">بلد نبودم '+fa(r.wrong)+'</span></div></div><button class="primary" type="button" data-repeat-history="'+esc(r.id)+'">پرسش مجدد</button></div>').join('');
+ host.querySelectorAll('[data-repeat-history]').forEach(btn=>btn.addEventListener('click',()=>window.repeatTestHistory(btn.getAttribute('data-repeat-history'))))
+}
+window.repeatTestHistory=function(id){
+ const record=historyStore().find(x=>x.id===id);if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return}
+ const cards=record.cards.map(item=>{const live=state.cards.find(c=>c.id===item.cardId);return live?{...live}:{...item.snapshot}});
+ beginSession('پرسش مجدد · '+(record.title||'آزمون قبلی'));
+ testBaseQueue=cards;testQueue=cards.map((c,i)=>({...c,_testSide:record.cards[i].side||'front',_testLogId:null}));
+ testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()
+};
+const originalFinish=window.finishTest;
+if(typeof originalFinish==='function')window.finishTest=async function(){
+ if(savingFinish)return;
+ savingFinish=true;
+ const results=sessionResults;
+ const cards=(testBaseQueue||[]).map(c=>{const result=results.get(c.id);return {cardId:c.id,snapshot:snapshotCard(c),side:result?.side||c._testSide||'front',ok:!!result?.ok}});
+ const total=cards.length,known=cards.filter(x=>x.ok).length,wrong=total-known;
+ if(total){const records=historyStore();records.push({id:uid(),created:Date.now(),title:sessionSource,total,known,wrong,cards});state.testHistory=records.slice(-20);await persist()}
+ originalFinish.apply(this,arguments);renderHistory()
+};
+function install(){
+ const tests=$('tests'),area=$('testArea');if(!tests||!area)return;
+ if(!$('testHistoryPanel')){const panel=document.createElement('div');panel.className='card';panel.id='testHistoryPanel';panel.style.marginTop='15px';panel.innerHTML='<h2>تاریخچه ۲۰ آزمون آخر</h2><p class="muted">نتایج حتی پس از بستن برنامه باقی می‌مانند. هر آزمون را می‌توانی دوباره با همان کارت‌ها انجام بدهی.</p><div id="testHistoryList"></div>';area.before(panel)}
+ renderHistory()
+}
+const oldGo=window.go;
+if(typeof oldGo==='function'&&!oldGo.__historyRefresh){const wrapped=function(){const result=oldGo.apply(this,arguments);if(arguments[0]==='tests')renderHistory();return result};wrapped.__historyRefresh=true;window.go=wrapped}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,300),{once:true});else setTimeout(install,300);
+})();
+</script>
 </body></html>
