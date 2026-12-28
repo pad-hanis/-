@@ -1238,7 +1238,7 @@ function installPanel(){
   await persist();applyDualFonts();refresh();toast('فونت فارسی و انگلیسی به حالت پیش‌فرض برگشتند.');
  });
  refresh();applyDualFonts();
- ['persianFontSize','englishFontSize'].forEach(id=>$(id)?.addEventListener('input',()=>{refreshSizeLabels();applyDualFonts()}));
+ ['persianFontSize','englishFontSize'].forEach(id=>$(id)?.addEventListener('input',()=>{const p=prefs();p.persianFontSize=+$('persianFontSize').value;p.englishFontSize=+$('englishFontSize').value;refreshSizeLabels();applyDualFonts()}));
  function refreshSizeLabels(){if($('persianFontSizeValue'))$('persianFontSizeValue').textContent=$('persianFontSize').value+'px';if($('englishFontSizeValue'))$('englishFontSizeValue').textContent=$('englishFontSize').value+'px'}
 }
 const start=()=>{try{installPanel();applyDualFonts()}catch(e){console.error(e)}};
