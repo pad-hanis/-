@@ -755,7 +755,7 @@ const oldPersistPlus=window.persist;window.persist=async function(...a){let r=aw
       hints.className='quiz-key-hints';
       actions.after(hints);
     }
-    hints.innerHTML='<span><kbd>←</kbd> بلد نبودم</span><span><kbd>↓</kbd> نمایش پاسخ</span><span><kbd>↑</kbd> سؤال قبلی</span><span><kbd>→</kbd> بلد بودم</span><span><kbd>Enter</kbd> نمایش پاسخ</span>';
+    hints.innerHTML='<span><kbd>←</kbd> بلد نبودم</span><span><kbd>↓</kbd> جابه‌جایی سؤال / پاسخ</span><span><kbd>↑</kbd> سؤال قبلی</span><span><kbd>→</kbd> بلد بودم</span><span><kbd>Enter</kbd> جابه‌جایی سؤال / پاسخ</span>';
   };
 
   const oldToggle=window.toggleTestCard;
@@ -787,7 +787,7 @@ const oldPersistPlus=window.persist;window.persist=async function(...a){let r=aw
       $('testKnownBtn')?.click();
     }else if(ev.key==='ArrowDown'||ev.key==='Enter'){
       ev.preventDefault();
-      window.toggleTestCard(true);
+      window.toggleTestCard();
     }else if(ev.key==='ArrowUp'){
       ev.preventDefault();
       window.previousTest?.();
