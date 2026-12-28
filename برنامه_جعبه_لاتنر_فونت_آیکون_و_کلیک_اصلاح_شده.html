@@ -938,4 +938,109 @@ button.is-pressing{filter:brightness(1.2)!important;box-shadow:inset 0 2px 8px #
 })();
 </script>
 
+
+<style id="desktop-workspace-fix">
+html,body{min-height:100%;margin:0}
+@media(min-width:761px){body{overflow:hidden}.app{height:100vh;min-height:0;overflow:hidden}.side{height:100vh;position:sticky;top:0;align-self:flex-start;overflow-y:auto}.main{height:100vh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-width:0}.page{min-width:0}}
+@media(max-width:760px){.main{min-height:100vh;overflow:visible}.app{min-height:100vh}}
+.dialog{max-height:90vh;overflow-y:auto;overscroll-behavior:contain}#modalBody{min-width:0}
+.collection-tree{display:flex;flex-direction:column;gap:8px}.collection-node{border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--panel);min-width:0}
+.collection-node-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.collection-node-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.collection-node-title b{overflow-wrap:anywhere}.collection-children{margin:10px 0 0 18px;padding-left:12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.collection-children[hidden]{display:none}.collection-toggle{min-width:34px;padding:5px 9px}
+.collection-test-picker{border:1px solid var(--line);border-radius:12px;padding:12px;max-height:280px;overflow:auto}
+.collection-test-picker .picker-row{display:flex;align-items:center;gap:8px;padding:6px 4px;min-height:34px}
+.collection-test-picker .picker-children{margin-right:20px;padding-right:10px;border-right:1px solid var(--line)}
+.collection-test-picker input[type=checkbox]{width:auto;min-width:17px}
+.collection-test-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.modal-actions-sticky{position:sticky;bottom:-1px;background:var(--panel);padding:10px 0 2px;display:flex;gap:9px;flex-wrap:wrap;z-index:2}
+</style>
+<script id="workspace-functionality-fix">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Hide only the study UI; retain all stored learning data and settings. */
+const nav=document.querySelector('#nav [data-page="study"]');if(nav)nav.remove();
+const study=document.getElementById('study');if(study)study.remove();
+document.querySelectorAll('button[onclick*="go(\\'study\\')"]').forEach(b=>{b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")});
+const oldGo=window.go;if(typeof oldGo==='function')window.go=function(p,...a){return oldGo.call(this,p==='study'?'tests':p,...a)};
+function children(parent){return (window.state?.collections||[]).filter(c=>(c.parent||c.parentId||null)===(parent||null))}
+function nodeHtml(c){
+ const kids=children(c.id),own=(state.cards||[]).filter(x=>x.collection===c.id).length+(state.contents||[]).filter(x=>x.collection===c.id).length;
+ let s='<div class="collection-node" data-cnode="'+esc(c.id)+'"><div class="collection-node-head"><div class="collection-node-title">';
+ s+=kids.length?'<button type="button" class="collection-toggle" aria-expanded="false" onclick="toggleCollectionTree(\\''+esc(c.id)+'\\',this)">＋</button>':'<span style="display:inline-block;width:34px"></span>';
+ s+='<span>'+(esc(c.icon||'📘'))+'</span><div><b>'+esc(c.name)+'</b><br><small>'+fa(own)+' مورد مستقیم · '+(kids.length?fa(kids.length)+' زیرمجموعه':'بدون زیرمجموعه')+'</small></div></div><div class="actions"><button onclick="openCard(\\''+esc(c.id)+'\\')">＋ محتوا</button><button onclick="renameCollection(\\''+esc(c.id)+'\\')">ویرایش</button><button class="danger" onclick="requestDelete(\\'collection\\',\\''+esc(c.id)+'\\')">حذف</button></div></div>';
+ if(kids.length)s+='<div class="collection-children" id="collection-children-'+esc(c.id)+'" hidden>'+kids.map(nodeHtml).join('')+'</div>';
+ return s+'</div>';
+}
+window.toggleCollectionTree=(id,b)=>{const el=$('collection-children-'+id);if(!el)return;el.hidden=!el.hidden;b.textContent=el.hidden?'＋':'−';b.setAttribute('aria-expanded',String(!el.hidden))};
+const oldLibrary=window.renderLibrary;
+window.renderLibrary=function(){
+ if(typeof oldLibrary==='function')oldLibrary();
+ const host=$('collectionList');if(!host||!window.state)return;
+ const q=($('searchLibrary')?.value||'').trim().toLowerCase(),filter=$('filterCollection')?.value||'';
+ let roots=children(null);
+ if(filter)roots=roots.filter(c=>c.id===filter);
+ if(q){
+  const has=id=>{const c=(state.collections||[]).find(x=>x.id===id);return !!c&&(String(c.name||'').toLowerCase().includes(q)||children(id).some(k=>has(k.id)))};
+  roots=children(null).filter(c=>has(c.id));if(filter)roots=roots.filter(c=>c.id===filter||has(filter));
+ }
+ host.classList.add('collection-tree');host.innerHTML=roots.map(nodeHtml).join('')||'<div class="empty">مجموعه‌ای پیدا نشد.</div>';
+ if(q)host.querySelectorAll('.collection-node').forEach(el=>{let c=(state.collections||[]).find(x=>x.id===el.dataset.cnode);while(c&&(c.parent||c.parentId)){let p=c.parent||c.parentId,box=$('collection-children-'+p);if(box){box.hidden=false;let b=host.querySelector('[data-cnode="'+CSS.escape(p)+'"] .collection-toggle');if(b){b.textContent='−';b.setAttribute('aria-expanded','true')}}c=(state.collections||[]).find(x=>x.id===p)}});
+};
+/* Preserve the existing card schema and validation. Add a second save action that reopens the same location. */
+const oldOpen=window.openCard;
+if(typeof oldOpen==='function')window.openCard=function(collection,...a){
+ oldOpen.call(this,collection,...a);
+ const b=$('modalBody')?.querySelector('button[onclick="saveCard()"]');
+ if(b)b.outerHTML='<div class="modal-actions-sticky"><button type="button" class="primary" onclick="saveCard()">ثبت</button><button type="button" onclick="saveCardAndNew()">ثبت و جدید</button></div>';
+};
+const oldSave=window.saveCard;
+window.saveCardAndNew=async function(){
+ const col=$('newCollection')?.value||'',type=$('newType')?.value||'flash';
+ if(typeof oldSave!=='function')return;
+ await oldSave.call(this);
+ setTimeout(()=>{if($('modal')){window.openCard(col);if($('newType')){$('newType').value=type;window.toggleCardFields?.()}}},80);
+};
+/* Build a hierarchical multi-select picker for combined tests. */
+let selected=new Set();
+function desc(id,out=new Set()){out.add(id);children(id).forEach(c=>desc(c.id,out));return out}
+function pickerNode(c){
+ const kids=children(c.id);
+ let s='<label class="picker-row"><input type="checkbox" class="test-collection-choice" value="'+esc(c.id)+'"> '+esc(c.icon||'📘')+' '+esc(c.name)+' <small>('+fa((state.cards||[]).filter(x=>x.collection===c.id).length)+' کارت)</small></label>';
+ if(kids.length)s+='<div class="picker-children">'+kids.map(pickerNode).join('')+'</div>';
+ return s;
+}
+function allowed(c){if(!selected.size)return true;for(const id of selected)if(desc(id).has(c.collection))return true;return false}
+function refreshCount(){const n=(state.cards||[]).filter(allowed).length;const el=$('testAvailableCount');if(el)el.textContent='تعداد کارت‌های محدوده انتخاب‌شده: '+fa(n)}
+function buildPicker(){
+ const old=$('testCollection');if(!old)return;old.style.display='none';
+ let p=$('multiTestCollectionPicker');if(!p){p=document.createElement('div');p.id='multiTestCollectionPicker';p.className='field';old.parentNode.insertBefore(p,old.nextSibling)}
+ p.innerHTML='<label>انتخاب چند مجموعه و زیرمجموعه برای آزمون ترکیبی</label><div class="collection-test-picker"><label class="picker-row"><input type="checkbox" id="testAllCollections"> همه مجموعه‌ها</label><div id="testCollectionTree">'+children(null).map(pickerNode).join('')+'</div></div><div class="collection-test-actions"><button type="button" id="clearTestCollections">پاک‌کردن انتخاب</button><small class="muted">انتخاب مجموعه اصلی، زیرمجموعه‌های آن را نیز شامل می‌شود.</small></div>';
+ p.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=selected.has(x.value));
+ $('testAllCollections').checked=selected.size===0;
+}
+function sync(){selected=new Set([...document.querySelectorAll('.test-collection-choice:checked')].map(x=>x.value));if($('testAllCollections'))$('testAllCollections').checked=selected.size===0;refreshCount()}
+document.addEventListener('change',e=>{
+ if(e.target.id==='testAllCollections'){document.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=false);selected.clear();refreshCount()}
+ if(e.target.classList?.contains('test-collection-choice'))sync();
+});
+document.addEventListener('click',e=>{if(e.target.id==='clearTestCollections'){document.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=false);selected.clear();if($('testAllCollections'))$('testAllCollections').checked=true;refreshCount()}});
+const oldFill=window.fillSelects;
+if(typeof oldFill==='function')window.fillSelects=function(...a){const r=oldFill.apply(this,a);buildPicker();refreshCount();return r};
+const runWithSelection=fn=>function(...args){
+ if(!selected.size)return fn.apply(this,args);
+ const all=state.cards,chosen=all.filter(allowed);state.cards=chosen;
+ try{return fn.apply(this,args)}finally{state.cards=all}
+};
+if(typeof window.startTest==='function')window.startTest=runWithSelection(window.startTest);
+if(typeof window.startWrongTest==='function')window.startWrongTest=runWithSelection(window.startWrongTest);
+if(typeof window.startKnownTest==='function')window.startKnownTest=runWithSelection(window.startKnownTest);
+const oldGo2=window.go;
+if(typeof oldGo2==='function')window.go=function(p,...a){const r=oldGo2.call(this,p,...a);if(p==='tests')setTimeout(()=>{buildPicker();refreshCount()},0);return r};
+setTimeout(()=>{buildPicker();refreshCount();window.renderLibrary?.()},150);
+})();
+</script>
+
 </body></html>
