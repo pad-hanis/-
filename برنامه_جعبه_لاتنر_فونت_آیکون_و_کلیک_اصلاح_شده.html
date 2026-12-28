@@ -1329,7 +1329,7 @@ function beginSession(label){sessionResults=new Map();sessionSource=label||'آز
 });
 const originalGrade=window.gradeTest;
 if(typeof originalGrade==='function')window.gradeTest=async function(ok){
- const c=(window.testQueue||[])[window.testIndex];
+ const c=(typeof testQueue!=='undefined'?testQueue:[])[typeof testIndex!=='undefined'?testIndex:-1];
  if(c)sessionResults.set(c.id,{ok:!!ok,side:c._testSide||'front',answeredAt:Date.now()});
  return originalGrade.apply(this,arguments)
 };
