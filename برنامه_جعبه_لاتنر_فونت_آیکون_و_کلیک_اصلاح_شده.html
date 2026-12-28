@@ -1069,4 +1069,80 @@ setTimeout(()=>{buildPicker();refreshCount();window.renderLibrary?.()},150);
 })();
 </script>
 
+
+<style id="scrollbar-and-bulk-actions">
+@media(min-width:761px){html,body,.app,.side,.main,.dialog,.collection-test-picker{scrollbar-width:none!important;-ms-overflow-style:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar,.app::-webkit-scrollbar,.side::-webkit-scrollbar,.main::-webkit-scrollbar,.dialog::-webkit-scrollbar,.collection-test-picker::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}}
+.bulk-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.bulk-toolbar input[type=checkbox],.bulk-item-check{width:auto;min-width:17px}.file-library-card{position:relative}.bulk-item-check-wrap{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.bulk-item-check-wrap input{width:auto}#bulkDeleteCountdown{color:var(--yellow);font-weight:700}
+</style>
+<script id="bulk-delete-and-quiz-count">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let pendingBulk=null,bulkTimer=null;
+function clearBulkTimer(){if(bulkTimer){clearInterval(bulkTimer);bulkTimer=null}}
+window.cancelBulkDelete=()=>{clearBulkTimer();pendingBulk=null;window.closeModal?.()};
+window.requestBulkDelete=(kind,ids)=>{
+ ids=[...new Set((ids||[]).filter(Boolean))];if(!ids.length)return window.toast?.('هیچ موردی برای حذف انتخاب نشده است.');
+ clearBulkTimer();pendingBulk={kind,ids};
+ const label=kind==='files'?'فایل':'عنوان';
+ const html='<p>تعداد <b>'+fa(ids.length)+'</b> '+label+' انتخاب شده است.</p><p class="muted">این عملیات قابل بازگشت نیست. برای جلوگیری از حذف ناخواسته، دکمهٔ تأیید پس از ۵ ثانیه فعال می‌شود.</p><p id="bulkDeleteCountdown">۵ ثانیه تا فعال‌شدن تأیید</p><div class="actions"><button type="button" onclick="cancelBulkDelete()">انصراف</button><button type="button" id="confirmBulkDeleteButton" class="danger" disabled onclick="confirmBulkDelete()">تأیید حذف انتخاب‌شده‌ها</button></div>';
+ window.modal?.('تأیید حذف گروهی',html);
+ let left=5;bulkTimer=setInterval(()=>{left--;const el=$('bulkDeleteCountdown'),btn=$('confirmBulkDeleteButton');if(left>0){if(el)el.textContent=fa(left)+' ثانیه تا فعال‌شدن تأیید';return}clearBulkTimer();if(el)el.textContent='اکنون می‌توانی حذف را تأیید کنی.';if(btn)btn.disabled=false},1000);
+};
+window.confirmBulkDelete=async()=>{
+ if(!pendingBulk)return;const {kind,ids}=pendingBulk;clearBulkTimer();
+ if(kind==='files'){const remove=new Set(ids);state.files=(state.files||[]).filter(f=>!remove.has(f.id));(state.cards||[]).forEach(c=>{c.files=(c.files||[]).filter(id=>!remove.has(id))});await persist();window.renderFiles?.();window.renderCards?.()}
+ else if(kind==='contents'){const remove=new Set(ids);state.contents=(state.contents||[]).filter(c=>!remove.has(c.id));await persist();window.renderLibrary?.()}
+ pendingBulk=null;window.closeModal?.();window.toast?.('موارد انتخاب‌شده حذف شدند.');
+};
+const oldFiles=window.renderFiles;
+window.renderFiles=function(){
+ if(typeof oldFiles==='function')oldFiles();const host=$('filesList');if(!host)return;
+ let toolbar=$('fileBulkToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='fileBulkToolbar';toolbar.className='bulk-toolbar';host.parentNode.insertBefore(toolbar,host)}
+ const cards=[...host.querySelectorAll('.file-library-card')];
+ cards.forEach(card=>{if(card.querySelector('[data-bulk-file]'))return;const btn=card.querySelector('button[onclick^="previewFile("]'),id=btn?.getAttribute('onclick')?.match(/previewFile\('([^']+)'\)/)?.[1];if(!id)return;const label=document.createElement('label');label.className='bulk-item-check-wrap';label.innerHTML='<input type="checkbox" data-bulk-file value="'+String(id).replace(/["&<>]/g,'')+'"> انتخاب فایل';card.insertBefore(label,card.firstChild)});
+ toolbar.innerHTML='<label><input type="checkbox" id="selectAllFiles"> انتخاب همه</label><span id="selectedFilesCount" class="muted">۰ فایل انتخاب‌شده</span><button type="button" class="danger" id="deleteSelectedFiles">حذف انتخاب‌شده‌ها</button>';
+ const update=()=>{const checks=[...host.querySelectorAll('[data-bulk-file]')],chosen=checks.filter(x=>x.checked),count=$('selectedFilesCount');if(count)count.textContent=fa(chosen.length)+' فایل انتخاب‌شده';const all=$('selectAllFiles');if(all){all.checked=checks.length>0&&chosen.length===checks.length;all.indeterminate=chosen.length>0&&chosen.length<checks.length}const del=$('deleteSelectedFiles');if(del)del.disabled=!chosen.length};
+ toolbar.querySelector('#selectAllFiles').addEventListener('change',e=>{host.querySelectorAll('[data-bulk-file]').forEach(x=>x.checked=e.target.checked);update()});
+ host.addEventListener('change',e=>{if(e.target.matches('[data-bulk-file]'))update()});
+ toolbar.querySelector('#deleteSelectedFiles').addEventListener('click',()=>window.requestBulkDelete('files',[...host.querySelectorAll('[data-bulk-file]:checked')].map(x=>x.value)));update();
+};
+const oldLibrary=window.renderLibrary;
+window.renderLibrary=function(){
+ if(typeof oldLibrary==='function')oldLibrary();const host=$('contentList');if(!host)return;
+ let toolbar=$('contentBulkToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='contentBulkToolbar';toolbar.className='bulk-toolbar';host.parentNode.insertBefore(toolbar,host)}
+ const q=($('searchLibrary')?.value||'').toLowerCase(),f=$('filterCollection')?.value||'',visible=(state.contents||[]).filter(x=>(!q||String(x.title||'').toLowerCase().includes(q))&&(!f||x.collection===f)),rows=[...host.querySelectorAll('.item')];
+ rows.forEach((row,i)=>{if(row.querySelector('[data-bulk-content]'))return;const item=visible[i];if(!item)return;const label=document.createElement('label');label.className='bulk-item-check-wrap';label.innerHTML='<input type="checkbox" data-bulk-content value="'+String(item.id).replace(/["&<>]/g,'')+'"> انتخاب';row.insertBefore(label,row.firstChild)});
+ toolbar.innerHTML='<label><input type="checkbox" id="selectAllContents"> انتخاب همهٔ عناوین</label><span id="selectedContentsCount" class="muted">۰ عنوان انتخاب‌شده</span><button type="button" class="danger" id="deleteSelectedContents">حذف عنوان‌های انتخاب‌شده</button>';
+ const update=()=>{const checks=[...host.querySelectorAll('[data-bulk-content]')],chosen=checks.filter(x=>x.checked),count=$('selectedContentsCount');if(count)count.textContent=fa(chosen.length)+' عنوان انتخاب‌شده';const all=$('selectAllContents');if(all){all.checked=checks.length>0&&chosen.length===checks.length;all.indeterminate=chosen.length>0&&chosen.length<checks.length}const del=$('deleteSelectedContents');if(del)del.disabled=!chosen.length};
+ toolbar.querySelector('#selectAllContents').addEventListener('change',e=>{host.querySelectorAll('[data-bulk-content]').forEach(x=>x.checked=e.target.checked);update()});
+ host.addEventListener('change',e=>{if(e.target.matches('[data-bulk-content]'))update()});
+ toolbar.querySelector('#deleteSelectedContents').addEventListener('click',()=>window.requestBulkDelete('contents',[...host.querySelectorAll('[data-bulk-content]:checked')].map(x=>x.value)));update();
+};
+function setupOptionalCount(){
+ const count=$('testRoundCount');if(!count)return;const field=count.closest('.field');if(!field)return;const form=field.parentElement;let toggle=$('limitTestCount');
+ if(!toggle){const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label><input type="checkbox" id="limitTestCount" style="width:auto;margin-left:8px"> محدودکردن تعداد پرسش‌ها</label><small class="muted">اگر فعال نباشد، همهٔ کارت‌های مجموعه‌های انتخاب‌شده یک‌بار پرسیده می‌شوند.</small>';form.insertBefore(wrap,field);toggle=$('limitTestCount')}
+ field.style.display=toggle.checked?'grid':'none';if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('change',()=>{field.style.display=toggle.checked?'grid':'none'})}
+ const oldCount=$('testCount')?.closest('.field');if(oldCount)oldCount.style.display='none';
+}
+const originalStart={test:window.startTest,wrong:window.startWrongTest,known:window.startKnownTest};
+function withOptionalCount(fn){return function(...args){
+ const input=$('testRoundCount'),toggle=$('limitTestCount');
+ if(input&&!toggle?.checked){const selected=[...document.querySelectorAll('.test-collection-choice:checked')].map(x=>x.value);
+  const hasDesc=(id,target)=>id===target||(state.collections||[]).filter(x=>(x.parent||null)===id).some(x=>hasDesc(x.id,target));
+  const allCards=(state.cards||[]).filter(c=>!selected.length||selected.some(id=>hasDesc(id,c.collection)));
+  input.value=String(Math.max(1,allCards.length));
+  const rounds=$('testRoundCountRounds');if(rounds)rounds.value='1';
+ }
+ return fn.apply(this,args);
+}}
+if(typeof originalStart.test==='function')window.startTest=withOptionalCount(originalStart.test);
+if(typeof originalStart.wrong==='function')window.startWrongTest=withOptionalCount(originalStart.wrong);
+if(typeof originalStart.known==='function')window.startKnownTest=withOptionalCount(originalStart.known);
+const oldFill=window.fillSelects;if(typeof oldFill==='function')window.fillSelects=function(...a){const r=oldFill.apply(this,a);setupOptionalCount();return r};
+setTimeout(()=>{window.renderFiles?.();window.renderLibrary?.();setupOptionalCount()},180);
+})();
+</script>
+
 </body></html>
