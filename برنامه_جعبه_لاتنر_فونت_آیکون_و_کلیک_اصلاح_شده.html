@@ -1337,15 +1337,19 @@ function closeRepeatHistoryMenu(){const old=document.getElementById('repeatHisto
 function openRepeatHistoryMenu(button,id){
  closeRepeatHistoryMenu();
  const menu=document.createElement('div');menu.id='repeatHistoryPopover';menu.setAttribute('role','dialog');
- menu.style.cssText='position:fixed;z-index:2147483647;width:300px;max-width:calc(100vw - 16px);max-height:85vh;overflow:auto;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0005;direction:rtl;pointer-events:auto';
- const collectionOptions=Array.from($('testCollection')?.options||[]).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.textContent)+'</option>').join('');
- menu.innerHTML='<div style="font-weight:800;margin:2px 4px 10px">نوع پرسش‌های مجدد</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px"><button type="button" data-repeat-kind="correct" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--green)">درست‌ها</button><button type="button" data-repeat-kind="wrong" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--red)">غلط‌ها</button><button type="button" data-repeat-kind="all" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)">همه</button></div><div class="field"><label>نام این نوبت</label><input data-repeat-name type="text" maxlength="80" placeholder="نام آزمون (اختیاری)"></div><div class="field"><label>محدوده مجموعه</label><select data-repeat-collection>'+collectionOptions+'</select></div><div class="field"><label>تعداد پرسش</label><select data-repeat-count><option value="all">همه پرسش‌های انتخاب‌شده</option><option value="10" selected>۱۰ پرسش</option><option value="custom">تعداد دلخواه</option></select></div><div class="field" data-repeat-custom-wrap style="display:none"><label>تعداد دلخواه</label><input data-repeat-custom type="number" min="1" max="500" value="20"></div><div class="field"><label>زمان هر پرسش (ثانیه؛ صفر = بدون محدودیت)</label><input data-repeat-timer type="number" min="0" value="'+esc($('testTimer')?.value||'0')+'"></div><div class="field"><label>ترتیب کارت‌ها</label><select data-repeat-order><option value="random" selected>تصادفی</option><option value="ordered">عادی · ترتیب قبلی</option></select></div><div class="field"><label>جهت پرسش</label><select data-repeat-direction><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="field"><label style="display:flex;align-items:center;gap:8px"><input data-repeat-autoplay type="checkbox" '+($('testAutoPlay')?.checked===false?'':'checked')+' style="width:auto"> پخش خودکار صوت</label></div><div class="muted" data-repeat-count-hint style="font-size:11px;margin:3px 2px 10px">انتخاب کن: درست‌ها، غلط‌ها یا همه پرسش‌ها.</div><button type="button" data-repeat-start class="primary" style="width:100%">شروع آزمون</button>';
+ menu.style.cssText='position:fixed;z-index:2147483647;width:300px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0005;direction:rtl;pointer-events:auto;box-sizing:border-box';
+ menu.innerHTML='<div style="font-weight:800;margin:2px 4px 10px">نوع پرسش‌های مجدد</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px"><button type="button" data-repeat-kind="correct" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--green)">درست‌ها</button><button type="button" data-repeat-kind="wrong" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--red)">غلط‌ها</button><button type="button" data-repeat-kind="all" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)">همه</button></div><div class="field"><label>نام این نوبت</label><input data-repeat-name type="text" maxlength="80" placeholder="نام آزمون (اختیاری)"></div><div class="field"><label>تعداد پرسش</label><select data-repeat-count><option value="all">همه پرسش‌های انتخاب‌شده</option><option value="10" selected>۱۰ پرسش</option><option value="custom">تعداد دلخواه</option></select></div><div class="field" data-repeat-custom-wrap style="display:none"><label>تعداد دلخواه</label><input data-repeat-custom type="number" min="1" max="500" value="20"></div><div class="field"><label>زمان هر پرسش (ثانیه؛ صفر = بدون محدودیت)</label><input data-repeat-timer type="number" min="0" value="'+esc($('testTimer')?.value||'0')+'"></div><div class="field"><label>ترتیب کارت‌ها</label><select data-repeat-order><option value="random" selected>تصادفی</option><option value="ordered">عادی · ترتیب قبلی</option></select></div><div class="field"><label>جهت پرسش</label><select data-repeat-direction><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="field"><label style="display:flex;align-items:center;gap:8px"><input data-repeat-autoplay type="checkbox" '+($('testAutoPlay')?.checked===false?'':'checked')+' style="width:auto"> پخش خودکار صوت</label></div><div class="muted" data-repeat-count-hint style="font-size:11px;margin:3px 2px 10px">انتخاب کن: درست‌ها، غلط‌ها یا همه پرسش‌ها.</div><button type="button" data-repeat-start class="primary" style="width:100%">شروع آزمون</button>';
  menu.dataset.repeatId=id;document.body.appendChild(menu);
  const count=menu.querySelector('[data-repeat-count]'),wrap=menu.querySelector('[data-repeat-custom-wrap]');
  count.addEventListener('change',()=>wrap.style.display=count.value==='custom'?'grid':'none');
  const rect=button.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;
- const right=Math.max(8,Math.min(window.innerWidth-rect.right,window.innerWidth-width-8));
- const top=Math.max(8,Math.min(window.innerHeight-height-8,rect.top-height-8));
+ const viewportH=window.visualViewport?.height||window.innerHeight;
+ const viewportW=window.visualViewport?.width||window.innerWidth;
+ const maxH=Math.max(180,viewportH-24);
+ menu.style.maxHeight=maxH+'px';
+ const right=Math.max(8,Math.min(viewportW-rect.right,viewportW-width-8));
+ const preferredTop=rect.top-height-8;
+ const top=Math.max(12,Math.min(viewportH-height-12,preferredTop<12?rect.bottom+8:preferredTop));
  menu.style.right=right+'px';menu.style.top=top+'px';
 }
 function renderHistory(){
@@ -1366,7 +1370,7 @@ document.addEventListener('click',e=>{
   if(start){e.preventDefault();e.stopPropagation();if(!menu.dataset.repeatKind){toast('ابتدا درست‌ها، غلط‌ها یا همه را انتخاب کن.');return}
    const countMode=menu.querySelector('[data-repeat-count]').value;
    const count=countMode==='all'?null:countMode==='custom'?Math.max(1,Math.min(500,Number(menu.querySelector('[data-repeat-custom]').value)||1)):10;
-   const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),collection:menu.querySelector('[data-repeat-collection]').value,count,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
+   const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),count,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
    const id=menu.dataset.repeatId,kind=menu.dataset.repeatKind;closeRepeatHistoryMenu();window.repeatTestHistory(id,kind,settings);return;
   }
  }
@@ -1378,7 +1382,6 @@ window.repeatTestHistory=function(id,kind='all',settings={}){
  const record=historyStore().find(x=>x.id===id);if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return}
  const baseKind=kind.replace(/-(random|ordered)$/,'');
  let selected=record.cards.filter(item=>baseKind==='correct'?item.ok:baseKind==='wrong'?!item.ok:true);
- if(settings.collection)selected=selected.filter(item=>(item.snapshot?.collection||state.cards.find(c=>c.id===item.cardId)?.collection||'')===settings.collection);
  if(settings.order!=='ordered')selected.sort(()=>Math.random()-.5);
  if(Number.isFinite(settings.count)&&settings.count>0)selected=selected.slice(0,settings.count);
  if(!selected.length){toast(baseKind==='correct'?'در این آزمون پرسش درستی در محدوده انتخابی وجود ندارد.':baseKind==='wrong'?'در این آزمون پرسش غلطی در محدوده انتخابی وجود ندارد.':'در محدوده انتخابی پرسشی برای مرور وجود ندارد.');return}
@@ -1453,45 +1456,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <div class="launch-actions"><button type="button" id="launchCancel">انصراف</button><button type="button" class="primary" id="launchConfirm">شروع آزمون</button></div>
  </section>
 </div>
-<script id="test-launcher-modal-v1">
-(()=>{
-'use strict';
-const byId=id=>document.getElementById(id);
-function install(){
- if(window.__testLaunchModalInstalled||typeof window.startTest!=='function')return;
- window.__testLaunchModalInstalled=true;
- const originalStartTest=window.startTest;
- const overlay=byId('testLaunchOverlay');
- if(!overlay)return;
- const open=()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');byId('launchCountMode').focus()};
- const close=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')};
- const mode=byId('launchCountMode'),customWrap=byId('launchCustomCountWrap');
- mode.addEventListener('change',()=>{customWrap.style.display=mode.value==='custom'?'grid':'none'});
- byId('launchCancel').addEventListener('click',close);
- overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close()});
- byId('launchConfirm').addEventListener('click',()=>{
-  const countMode=mode.value;
-  const count= countMode==='all' ? 999999 : countMode==='custom' ? Math.max(1,Math.min(500,Number(byId('launchCustomCount').value)||1)) : 10;
-  const countInput=byId('testCount'),orderInput=byId('testOrder'),directionInput=byId('testDirection');
-  if(countInput)countInput.value=String(count);
-  if(orderInput)orderInput.value=byId('launchOrder').value;
-  if(directionInput)directionInput.value=byId('launchDirection').value;
-  close();
-  originalStartTest.call(window);
- });
- window.startTest=function(){open()};
- // این سه گزینه اکنون داخل پنجرهٔ شروع نمایش داده می‌شوند؛ مقدارهای اصلی برای سازگاری حفظ می‌شوند.
- ['testCount','testOrder','testDirection'].forEach(id=>{
-  const el=byId(id),field=el&&el.closest('.field');
-  if(field)field.style.display='none';
- });
- const startButton=document.querySelector('#tests button[onclick="startTest()"]');
- if(startButton)startButton.textContent='شروع';
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,450),{once:true});
-else setTimeout(install,450);
-})();
-</script>
+<script id="test-launcher-modal-v1">(()=>{ "use strict"; /* تنظیمات اصلی صفحه آزمون و تمرین بدون تغییر و قابل‌نمایش باقی می‌مانند. */ })();</script>
 
 </body></html>
