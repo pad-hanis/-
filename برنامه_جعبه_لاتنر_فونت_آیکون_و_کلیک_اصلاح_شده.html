@@ -141,7 +141,7 @@ function showStudy(){clearInterval(studyTimer);studyTimer=null;stopActiveAudio()
 function revealStudy(){let c=studyQueue[studyIndex],dir=studyDirection,answer=dir==='reverse'?c.front:c.back,audio=dir==='reverse'?c.frontAudio:c.backAudio;stopActiveAudio();$('studyFace').innerHTML=playableText(answer,audio);$('studyButtons').style.display='flex';$('revealBtn').style.display='none';if(audio)playTestAudioOnce(audio);startStudyClock(+(state.settings.reviewSeconds||0))}
 async function gradeStudy(ok,auto=false){clearInterval(studyTimer);studyTimer=null;stopActiveAudio();let c=studyQueue[studyIndex],n=state.settings.boxCount,ints=state.settings.intervals;c.practiceStatus=ok?'known':'wrong';if(ok){c.right=(c.right||0)+1;c.box=Math.min(n-1,c.box+1)}else{c.wrong=(c.wrong||0)+1;studyMissedIds.add(c.id);if((state.settings.hardMode||'reset')==='reset')c.box=0}let days=ints[c.box]??(c.box?Math.pow(2,c.box-1):0);c.due=Date.now()+days*86400000;state.logs.push({id:uid(),card:c.id,ok,day:dateKey(),time:Date.now(),auto:!!auto});await persist();studyIndex++;showStudy();renderDash()}
 function buildTestItems(cards){let mode=$('testDirection')?.value||'forward';return cards.map((c,i)=>{let side=mode==='reverse'?'back':mode==='alternate'?(i%2?'back':'front'):mode==='random'?(Math.random()<.5?'back':'front'):'front';return {...c,_testSide:side,_testLogId:null}})}
-function startTest(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length){toast('این محدوده کارت ندارد.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();testBaseQueue=arr.slice(0,Math.max(1,Math.min(500,+$('testCount').value||10)));testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
+function startTest(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length){toast('این محدوده کارت ندارد.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();testBaseQueue=arr.slice(0,Math.max(1,Math.min(arr.length,+$('testCount').value||10)));testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
 function cardResultIds(ok){
   // هر کارت فقط در گروه آخرین نتیجه ثبت‌شده قرار می‌گیرد؛ سابقهٔ قدیمی‌تر گروه دوم را آلوده نمی‌کند.
   const latest=new Map();
@@ -1392,4 +1392,75 @@ if(typeof oldGo==='function'&&!oldGo.__historyRefresh){const wrapped=function(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,300),{once:true});else setTimeout(install,300);
 })();
 </script>
+
+<style id="test-launcher-modal-style">
+#testLaunchOverlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;background:#050b14c9;direction:rtl}
+#testLaunchOverlay.open{display:flex}
+#testLaunchDialog{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel,#16243a);color:var(--text,#f4f7fb);border:1px solid var(--line,#29435d);border-radius:18px;padding:20px;box-shadow:0 22px 65px #0008}
+#testLaunchDialog h2{margin:0 0 7px;font-size:19px}
+#testLaunchDialog .launch-sub{color:var(--muted,#aab8ca);font-size:12px;line-height:1.8;margin-bottom:17px}
+#testLaunchDialog .field{margin-bottom:13px}
+#testLaunchDialog .launch-actions{display:flex;gap:9px;margin-top:18px}
+#testLaunchDialog .launch-actions button{flex:1}
+#testLaunchDialog .launch-choice{font-size:12px;color:var(--muted,#aab8ca)}
+@media(max-width:520px){#testLaunchDialog{padding:16px}}
+</style>
+<div id="testLaunchOverlay" aria-hidden="true">
+ <section id="testLaunchDialog" role="dialog" aria-modal="true" aria-labelledby="testLaunchTitle">
+  <h2 id="testLaunchTitle">تنظیمات شروع آزمون</h2>
+  <div class="launch-sub">روش نمایش و تعداد پرسش‌ها را انتخاب کن؛ سپس آزمون را شروع کن.</div>
+  <div class="field"><label for="launchCountMode">تعداد پرسش‌ها</label>
+   <select id="launchCountMode"><option value="10" selected>۱۰ پرسش</option><option value="all">یک دور کامل · همه کارت‌های محدوده</option><option value="custom">تعداد دلخواه</option></select>
+  </div>
+  <div class="field" id="launchCustomCountWrap" style="display:none"><label for="launchCustomCount">تعداد دلخواه</label><input id="launchCustomCount" type="number" min="1" max="500" value="20" inputmode="numeric"></div>
+  <div class="field"><label for="launchOrder">ترتیب پرسش‌ها</label>
+   <select id="launchOrder"><option value="ordered" selected>عادی · به ترتیب کارت‌ها</option><option value="random">تصادفی</option></select>
+  </div>
+  <div class="field"><label for="launchDirection">جهت پرسش</label>
+   <select id="launchDirection"><option value="forward" selected>سؤال ← سپس جواب</option><option value="reverse">جواب ← سپس سؤال</option></select>
+  </div>
+  <div class="launch-actions"><button type="button" id="launchCancel">انصراف</button><button type="button" class="primary" id="launchConfirm">شروع آزمون</button></div>
+ </section>
+</div>
+<script id="test-launcher-modal-v1">
+(()=>{
+'use strict';
+const byId=id=>document.getElementById(id);
+function install(){
+ if(window.__testLaunchModalInstalled||typeof window.startTest!=='function')return;
+ window.__testLaunchModalInstalled=true;
+ const originalStartTest=window.startTest;
+ const overlay=byId('testLaunchOverlay');
+ if(!overlay)return;
+ const open=()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');byId('launchCountMode').focus()};
+ const close=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')};
+ const mode=byId('launchCountMode'),customWrap=byId('launchCustomCountWrap');
+ mode.addEventListener('change',()=>{customWrap.style.display=mode.value==='custom'?'grid':'none'});
+ byId('launchCancel').addEventListener('click',close);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))close()});
+ byId('launchConfirm').addEventListener('click',()=>{
+  const countMode=mode.value;
+  const count= countMode==='all' ? 999999 : countMode==='custom' ? Math.max(1,Math.min(500,Number(byId('launchCustomCount').value)||1)) : 10;
+  const countInput=byId('testCount'),orderInput=byId('testOrder'),directionInput=byId('testDirection');
+  if(countInput)countInput.value=String(count);
+  if(orderInput)orderInput.value=byId('launchOrder').value;
+  if(directionInput)directionInput.value=byId('launchDirection').value;
+  close();
+  originalStartTest.call(window);
+ });
+ window.startTest=function(){open()};
+ // این سه گزینه اکنون داخل پنجرهٔ شروع نمایش داده می‌شوند؛ مقدارهای اصلی برای سازگاری حفظ می‌شوند.
+ ['testCount','testOrder','testDirection'].forEach(id=>{
+  const el=byId(id),field=el&&el.closest('.field');
+  if(field)field.style.display='none';
+ });
+ const startButton=document.querySelector('#tests button[onclick="startTest()"]');
+ if(startButton)startButton.textContent='شروع';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,450),{once:true});
+else setTimeout(install,450);
+})();
+</script>
+
 </body></html>
