@@ -1418,7 +1418,8 @@ window.repeatTestHistory=function(id,kind='all',settings={}){
    return {...c,_testSide:side,_testLogId:null};
   });
   testIndex=0;testRound=1;testMissedIds=new Set();
-  beginSession(settings.name||('پرسش مجدد · '+label+' · '+(record.title||'آزمون قبلی')));
+  if(typeof window.beginTestSession!=='function')throw new Error('beginTestSession is not available');
+  window.beginTestSession(settings.name||('پرسش مجدد · '+label+' · '+(record.title||'آزمون قبلی')));
   persist();
   document.body.classList.add('quiz-active');
   showTest();
