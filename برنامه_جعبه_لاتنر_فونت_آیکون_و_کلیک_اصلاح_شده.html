@@ -1122,7 +1122,7 @@ function setupOptionalCount(){
  const count=$('testRoundCount');if(!count)return;const field=count.closest('.field');if(!field)return;const form=field.parentElement;let toggle=$('limitTestCount');
  if(!toggle){const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label><input type="checkbox" id="limitTestCount" style="width:auto;margin-left:8px"> محدودکردن تعداد پرسش‌ها</label><small class="muted">اگر فعال نباشد، همهٔ کارت‌های مجموعه‌های انتخاب‌شده یک‌بار پرسیده می‌شوند.</small>';form.insertBefore(wrap,field);toggle=$('limitTestCount')}
  field.style.display=toggle.checked?'grid':'none';if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('change',()=>{field.style.display=toggle.checked?'grid':'none'})}
- const oldCount=$('testCount')?.closest('.field');if(oldCount)oldCount.style.display='none';
+ // فیلد تعداد اصلی صفحه آزمون و تمرین حفظ می‌شود و مخفی نمی‌گردد.
 }
 const originalStart={test:window.startTest,wrong:window.startWrongTest,known:window.startKnownTest};
 function withOptionalCount(fn){return function(...args){
