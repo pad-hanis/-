@@ -1343,6 +1343,21 @@ function openRepeatHistoryMenu(button,id){
  menu.dataset.repeatId=id;menu.tabIndex=0;document.body.appendChild(menu);
  const count=menu.querySelector('[data-repeat-count]'),wrap=menu.querySelector('[data-repeat-custom-wrap]');
  count.addEventListener('change',()=>wrap.style.display=count.value==='custom'?'grid':'none');
+ // Bind menu controls directly so the start action does not depend on document-level delegation.
+ menu.querySelectorAll('[data-repeat-kind]').forEach(choice=>choice.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();menu.dataset.repeatKind=choice.dataset.repeatKind;
+  menu.querySelectorAll('[data-repeat-kind]').forEach(b=>{b.style.outline=b===choice?'2px solid var(--cyan)':'none'});
+  menu.querySelector('[data-repeat-count-hint]').textContent='نوع انتخاب‌شده: '+(choice.dataset.repeatKind==='correct'?'پرسش‌های درست':choice.dataset.repeatKind==='wrong'?'پرسش‌های غلط':'همه پرسش‌ها')+'؛ تنظیمات را مشخص کن و شروع آزمون را بزن.';
+ }));
+ menu.querySelector('[data-repeat-start]').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!menu.dataset.repeatKind){toast('ابتدا درست‌ها، غلط‌ها یا همه را انتخاب کن.');return}
+  const countMode=count.value;
+  const amount=countMode==='all'?null:countMode==='custom'?Math.max(1,Math.min(500,Number(menu.querySelector('[data-repeat-custom]').value)||1)):10;
+  const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),count:amount,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),rounds:Math.max(1,Math.min(5,Number(menu.querySelector('[data-repeat-rounds]').value)||1)),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
+  const started=window.repeatTestHistory(menu.dataset.repeatId,menu.dataset.repeatKind,settings);
+  if(started)closeRepeatHistoryMenu();
+ });
  // Keep wheel and keyboard scrolling inside the popover; do not let the page scroll listener dismiss it.
  menu.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
  menu.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.stopPropagation();if(e.key==='PageDown'||e.key==='PageUp'||e.key==='Home'||e.key==='End'){e.preventDefault();if(e.key==='Home')menu.scrollTop=0;else if(e.key==='End')menu.scrollTop=menu.scrollHeight;else menu.scrollTop+=e.key==='PageDown'?menu.clientHeight*.8:-menu.clientHeight*.8;}}});
@@ -1366,20 +1381,6 @@ function renderHistory(){
  host.querySelectorAll('[data-repeat-menu]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=btn.getAttribute('data-repeat-menu');const current=document.getElementById('repeatHistoryPopover');if(current&&current.dataset.repeatId===id){closeRepeatHistoryMenu();return}openRepeatHistoryMenu(btn,id)}));
 }
 document.addEventListener('click',e=>{
- const menu=e.target.closest('#repeatHistoryPopover');
- if(menu){
-  const choice=e.target.closest('[data-repeat-kind]');
-  if(choice){e.preventDefault();e.stopPropagation();menu.dataset.repeatKind=choice.dataset.repeatKind;menu.querySelectorAll('[data-repeat-kind]').forEach(b=>{b.style.outline=b===choice?'2px solid var(--cyan)':'none'});menu.querySelector('[data-repeat-count-hint]').textContent='نوع انتخاب‌شده: '+(choice.dataset.repeatKind==='correct'?'پرسش‌های درست':choice.dataset.repeatKind==='wrong'?'پرسش‌های غلط':'همه پرسش‌ها')+'؛ تنظیمات را مشخص کن و شروع آزمون را بزن.';return}
-  const start=e.target.closest('[data-repeat-start]');
-  if(start){e.preventDefault();e.stopPropagation();if(!menu.dataset.repeatKind){toast('ابتدا درست‌ها، غلط‌ها یا همه را انتخاب کن.');return}
-   const countMode=menu.querySelector('[data-repeat-count]').value;
-   const count=countMode==='all'?null:countMode==='custom'?Math.max(1,Math.min(500,Number(menu.querySelector('[data-repeat-custom]').value)||1)):10;
-   const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),count,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),rounds:Math.max(1,Math.min(5,Number(menu.querySelector('[data-repeat-rounds]').value)||1)),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
-   const id=menu.dataset.repeatId,kind=menu.dataset.repeatKind;
-   const started=window.repeatTestHistory(id,kind,settings);
-   if(started)closeRepeatHistoryMenu();return;
-  }
- }
  if(!e.target.closest('#repeatHistoryPopover')&&!e.target.closest('[data-repeat-menu]'))closeRepeatHistoryMenu();
 });
 window.addEventListener('resize',()=>{const menu=document.getElementById('repeatHistoryPopover');if(!menu)return;const rect=menu.getBoundingClientRect();const vh=window.visualViewport?.height||window.innerHeight;const vw=window.visualViewport?.width||window.innerWidth;menu.style.maxHeight=Math.max(160,vh-24)+'px';menu.style.top=Math.max(12,Math.min(vh-menu.offsetHeight-12,rect.top))+'px';menu.style.right=Math.max(8,Math.min(vw-menu.offsetWidth-8,parseFloat(menu.style.right)||8))+'px';});
