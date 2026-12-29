@@ -1340,14 +1340,17 @@ function openRepeatHistoryMenu(button,id){
  const menu=document.createElement('div');menu.id='repeatHistoryPopover';menu.setAttribute('role','dialog');
  menu.style.cssText='position:fixed;z-index:2147483647;width:300px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0005;direction:rtl;pointer-events:auto;box-sizing:border-box';
  menu.innerHTML='<div style="font-weight:800;margin:2px 4px 10px">نوع پرسش‌های مجدد</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px"><button type="button" data-repeat-kind="correct" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--green)">درست‌ها</button><button type="button" data-repeat-kind="wrong" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--red)">غلط‌ها</button><button type="button" data-repeat-kind="all" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)">همه</button></div><div class="field"><label>نام این نوبت</label><input data-repeat-name type="text" maxlength="80" placeholder="نام آزمون (اختیاری)"></div><div class="field"><label>تعداد پرسش</label><select data-repeat-count><option value="all">همه پرسش‌های انتخاب‌شده</option><option value="10" selected>۱۰ پرسش</option><option value="custom">تعداد دلخواه</option></select></div><div class="field" data-repeat-custom-wrap style="display:none"><label>تعداد دلخواه</label><input data-repeat-custom type="number" min="1" max="500" value="20"></div><div class="field"><label>زمان هر پرسش (ثانیه؛ صفر = بدون محدودیت)</label><input data-repeat-timer type="number" min="0" value="'+esc($('testTimer')?.value||'0')+'"></div><div class="field"><label>تعداد دور مرور</label><select data-repeat-rounds><option value="1">۱ دور</option><option value="2">۲ دور</option><option value="3">۳ دور</option><option value="5">۵ دور</option></select></div><div class="field"><label>ترتیب کارت‌ها</label><select data-repeat-order><option value="random" selected>تصادفی</option><option value="ordered">عادی · ترتیب قبلی</option></select></div><div class="field"><label>جهت پرسش</label><select data-repeat-direction><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="field"><label style="display:flex;align-items:center;gap:8px"><input data-repeat-autoplay type="checkbox" '+($('testAutoPlay')?.checked===false?'':'checked')+' style="width:auto"> پخش خودکار صوت</label></div><div class="muted" data-repeat-count-hint style="font-size:11px;margin:3px 2px 10px">انتخاب کن: درست‌ها، غلط‌ها یا همه پرسش‌ها.</div><button type="button" data-repeat-start class="primary" style="width:100%">شروع آزمون</button>';
- menu.dataset.repeatId=id;document.body.appendChild(menu);
+ menu.dataset.repeatId=id;menu.tabIndex=0;document.body.appendChild(menu);
  const count=menu.querySelector('[data-repeat-count]'),wrap=menu.querySelector('[data-repeat-custom-wrap]');
  count.addEventListener('change',()=>wrap.style.display=count.value==='custom'?'grid':'none');
- const rect=button.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;
+ // Keep wheel and keyboard scrolling inside the popover; do not let the page scroll listener dismiss it.
+ menu.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+ menu.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.stopPropagation();if(e.key==='PageDown'||e.key==='PageUp'||e.key==='Home'||e.key==='End'){e.preventDefault();if(e.key==='Home')menu.scrollTop=0;else if(e.key==='End')menu.scrollTop=menu.scrollHeight;else menu.scrollTop+=e.key==='PageDown'?menu.clientHeight*.8:-menu.clientHeight*.8;}}});
+ const rect=button.getBoundingClientRect();
  const viewportH=window.visualViewport?.height||window.innerHeight;
  const viewportW=window.visualViewport?.width||window.innerWidth;
- const maxH=Math.max(180,viewportH-24);
- menu.style.maxHeight=maxH+'px';
+ menu.style.maxHeight=Math.max(160,viewportH-24)+'px';
+ const width=menu.offsetWidth,height=menu.offsetHeight;
  const right=Math.max(8,Math.min(viewportW-rect.right,viewportW-width-8));
  const preferredTop=rect.top-height-8;
  const top=Math.max(12,Math.min(viewportH-height-12,preferredTop<12?rect.bottom+8:preferredTop));
@@ -1377,8 +1380,8 @@ document.addEventListener('click',e=>{
  }
  if(!e.target.closest('#repeatHistoryPopover')&&!e.target.closest('[data-repeat-menu]'))closeRepeatHistoryMenu();
 });
-window.addEventListener('resize',closeRepeatHistoryMenu);
-window.addEventListener('scroll',closeRepeatHistoryMenu,true);
+window.addEventListener('resize',()=>{const menu=document.getElementById('repeatHistoryPopover');if(!menu)return;const rect=menu.getBoundingClientRect();const vh=window.visualViewport?.height||window.innerHeight;const vw=window.visualViewport?.width||window.innerWidth;menu.style.maxHeight=Math.max(160,vh-24)+'px';menu.style.top=Math.max(12,Math.min(vh-menu.offsetHeight-12,rect.top))+'px';menu.style.right=Math.max(8,Math.min(vw-menu.offsetWidth-8,parseFloat(menu.style.right)||8))+'px';});
+// Scrolling the page must never dismiss the repeat menu; it closes only on outside click or explicit toggle.
 window.repeatTestHistory=function(id,kind='all',settings={}){
  const record=historyStore().find(x=>x.id===id);if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return}
  const baseKind=kind.replace(/-(random|ordered)$/,'');
