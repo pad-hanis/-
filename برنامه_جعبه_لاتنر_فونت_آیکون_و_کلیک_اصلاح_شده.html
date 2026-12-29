@@ -1375,7 +1375,9 @@ document.addEventListener('click',e=>{
    const countMode=menu.querySelector('[data-repeat-count]').value;
    const count=countMode==='all'?null:countMode==='custom'?Math.max(1,Math.min(500,Number(menu.querySelector('[data-repeat-custom]').value)||1)):10;
    const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),count,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),rounds:Math.max(1,Math.min(5,Number(menu.querySelector('[data-repeat-rounds]').value)||1)),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
-   const id=menu.dataset.repeatId,kind=menu.dataset.repeatKind;closeRepeatHistoryMenu();window.repeatTestHistory(id,kind,settings);return;
+   const id=menu.dataset.repeatId,kind=menu.dataset.repeatKind;
+   const started=window.repeatTestHistory(id,kind,settings);
+   if(started)closeRepeatHistoryMenu();return;
   }
  }
  if(!e.target.closest('#repeatHistoryPopover')&&!e.target.closest('[data-repeat-menu]'))closeRepeatHistoryMenu();
@@ -1383,35 +1385,50 @@ document.addEventListener('click',e=>{
 window.addEventListener('resize',()=>{const menu=document.getElementById('repeatHistoryPopover');if(!menu)return;const rect=menu.getBoundingClientRect();const vh=window.visualViewport?.height||window.innerHeight;const vw=window.visualViewport?.width||window.innerWidth;menu.style.maxHeight=Math.max(160,vh-24)+'px';menu.style.top=Math.max(12,Math.min(vh-menu.offsetHeight-12,rect.top))+'px';menu.style.right=Math.max(8,Math.min(vw-menu.offsetWidth-8,parseFloat(menu.style.right)||8))+'px';});
 // Scrolling the page must never dismiss the repeat menu; it closes only on outside click or explicit toggle.
 window.repeatTestHistory=function(id,kind='all',settings={}){
- const record=historyStore().find(x=>x.id===id);if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return}
- const baseKind=kind.replace(/-(random|ordered)$/,'');
- let selected=record.cards.filter(item=>baseKind==='correct'?item.ok:baseKind==='wrong'?!item.ok:true);
- if(settings.order!=='ordered')selected.sort(()=>Math.random()-.5);
- if(Number.isFinite(settings.count)&&settings.count>0)selected=selected.slice(0,settings.count);
- if(!selected.length){toast(baseKind==='correct'?'در این آزمون پرسش درستی در محدوده انتخابی وجود ندارد.':baseKind==='wrong'?'در این آزمون پرسش غلطی در محدوده انتخابی وجود ندارد.':'در محدوده انتخابی پرسشی برای مرور وجود ندارد.');return}
- const cards=selected.map(item=>{const live=state.cards.find(c=>c.id===item.cardId);return live?{...live}:{...item.snapshot}});
- const label=baseKind==='correct'?'پاسخ‌های درست':baseKind==='wrong'?'پاسخ‌های غلط':'همه پرسش‌ها';
- if($('testName'))$('testName').value=settings.name||('مرور مجدد · '+label+' · '+(record.title||'آزمون قبلی'));
- if($('testTimer'))$('testTimer').value=String(settings.timer??0);
- if($('testCount'))$('testCount').value=String(settings.count||selected.length);
- if($('testOrder'))$('testOrder').value=settings.order||'random';
- if($('testDirection'))$('testDirection').value=settings.direction||'forward';
- if($('testAutoPlay'))$('testAutoPlay').checked=settings.autoPlay!==false;
- if($('testRoundCount'))$('testRoundCount').value=String(cards.length);
- if($('testRoundCountRounds'))$('testRoundCountRounds').value=String(settings.rounds||1);
- testMaxRounds=Math.max(1,Math.min(5,Number(settings.rounds)||1));
- state.settings.testAutoPlay=settings.autoPlay!==false;
- state.settings.testDirection=settings.direction||'forward';
- persist();
- beginSession(settings.name||('پرسش مجدد · '+label+' · '+(record.title||'آزمون قبلی')));
- testBaseQueue=cards;
- testQueue=cards.map((c,i)=>{
-  const mode=settings.direction||'forward';
-  const side=mode==='reverse'?'back':mode==='alternate'?(i%2?'back':'front'):mode==='random'?(Math.random()<.5?'back':'front'):(selected[i].side||'front');
-  return {...c,_testSide:side,_testLogId:null};
- });
- testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');go('tests');showTest()
-};
+ try{
+  const record=historyStore().find(x=>x.id===id);
+  if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return false}
+  const baseKind=kind.replace(/-(random|ordered)$/,'');
+  let selected=record.cards.filter(item=>baseKind==='correct'?item.ok:baseKind==='wrong'?!item.ok:true);
+  if(settings.order!=='ordered')selected.sort(()=>Math.random()-.5);
+  if(Number.isFinite(settings.count)&&settings.count>0)selected=selected.slice(0,settings.count);
+  if(!selected.length){toast(baseKind==='correct'?'در این آزمون پرسش درستی در محدوده انتخابی وجود ندارد.':baseKind==='wrong'?'در این آزمون پرسش غلطی در محدوده انتخابی وجود ندارد.':'در محدوده انتخابی پرسشی برای مرور وجود ندارد.');return false}
+  const cards=selected.map(item=>{const live=state.cards.find(c=>c.id===item.cardId);return live?{...live}:{...(item.snapshot||{})}}).filter(c=>c&&c.id);
+  if(!cards.length){toast('کارت‌های این آزمون دیگر در دسترس نیستند.');return false}
+  const label=baseKind==='correct'?'پاسخ‌های درست':baseKind==='wrong'?'پاسخ‌های غلط':'همه پرسش‌ها';
+  if($('testName'))$('testName').value=settings.name||('مرور مجدد · '+label+' · '+(record.title||'آزمون قبلی'));
+  if($('testTimer'))$('testTimer').value=String(settings.timer??0);
+  if($('testCount'))$('testCount').value=String(settings.count||cards.length);
+  if($('testOrder'))$('testOrder').value=settings.order||'random';
+  if($('testDirection'))$('testDirection').value=settings.direction||'forward';
+  if($('testAutoPlay'))$('testAutoPlay').checked=settings.autoPlay!==false;
+  if($('testRoundCount'))$('testRoundCount').value=String(cards.length);
+  if($('testRoundCountRounds'))$('testRoundCountRounds').value=String(settings.rounds||1);
+  clearInterval(testTimer);testTimer=null;
+  document.body.classList.remove('quiz-active');
+  go('tests');
+  testMaxRounds=Math.max(1,Math.min(5,Number(settings.rounds)||1));
+  state.settings.testAutoPlay=settings.autoPlay!==false;
+  state.settings.testDirection=settings.direction||'forward';
+  testBaseQueue=cards;
+  testQueue=cards.map((c,i)=>{
+   const mode=settings.direction||'forward';
+   const side=mode==='reverse'?'back':mode==='alternate'?(i%2?'back':'front'):mode==='random'?(Math.random()<.5?'back':'front'):(selected[i]?.side||'front');
+   return {...c,_testSide:side,_testLogId:null};
+  });
+  testIndex=0;testRound=1;testMissedIds=new Set();
+  beginSession(settings.name||('پرسش مجدد · '+label+' · '+(record.title||'آزمون قبلی')));
+  persist();
+  document.body.classList.add('quiz-active');
+  showTest();
+  return true;
+ }catch(error){
+  console.error('Repeat test launch failed:',error);
+  toast('شروع آزمون انجام نشد؛ دوباره تلاش کن.');
+  document.body.classList.remove('quiz-active');
+  return false;
+ }
+};;
 
 const originalFinish=window.finishTest;
 if(typeof originalFinish==='function')window.finishTest=async function(){
