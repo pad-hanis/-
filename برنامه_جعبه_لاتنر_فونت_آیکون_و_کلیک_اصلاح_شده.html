@@ -1349,7 +1349,8 @@ function renderHistory(){
  const host=$('testHistoryList');if(!host)return;
  const records=historyStore();
  if(!records.length){host.innerHTML='<div class="empty">هنوز آزمونی در تاریخچه ذخیره نشده است.</div>';closeRepeatHistoryMenu();return}
- host.innerHTML=records.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="item" style="align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+esc(r.title||'آزمون')+'</b><div class="muted">'+esc(new Date(r.created).toLocaleString('fa-IR'))+' · '+fa(r.total)+' پرسش · <span style="color:var(--green)">بلد بودم '+fa(r.known)+'</span> · <span style="color:var(--red)">بلد نبودم '+fa(r.wrong)+'</span></div></div><button type="button" data-repeat-menu="'+esc(r.id)+'" aria-label="گزینه‌های پرسش مجدد" title="پرسش مجدد" style="width:42px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;line-height:1">⋯</button></div>').join('');
+ host.innerHTML=records.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="item" style="align-items:center;gap:9px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+esc(r.title||'آزمون')+(r.pinned?' <span style="color:var(--yellow)" title="نشان‌دار و محفوظ">★</span>':'')+'</b><div class="muted">'+esc(new Date(r.created).toLocaleString('fa-IR'))+' · '+fa(r.total)+' پرسش · <span style="color:var(--green)">بلد بودم '+fa(r.known)+'</span> · <span style="color:var(--red)">بلد نبودم '+fa(r.wrong)+'</span></div></div><button type="button" data-pin-history="'+esc(r.id)+'" aria-label="'+(r.pinned?'برداشتن نشان':'نشان‌دار کردن')+'" title="'+(r.pinned?'برداشتن نشان':'نشان‌دار کردن و حفظ آزمون')+'" style="width:42px;height:40px;border:1px solid '+(r.pinned?'var(--yellow)':'var(--line)')+';border-radius:12px;background:var(--panel2);color:var(--yellow);font-size:20px;cursor:pointer">'+(r.pinned?'★':'☆')+'</button><button type="button" data-repeat-menu="'+esc(r.id)+'" aria-label="گزینه‌های پرسش مجدد" title="پرسش مجدد" style="width:42px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;line-height:1">⋯</button></div>').join('');
+ host.querySelectorAll('[data-pin-history]').forEach(btn=>btn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const item=historyStore().find(x=>x.id===btn.dataset.pinHistory);if(!item)return;item.pinned=!item.pinned;await persist();renderHistory();toast(item.pinned?'آزمون نشان‌دار شد و از حذف خودکار محفوظ ماند.':'نشان آزمون برداشته شد؛ اکنون جزو ۲۰ آزمون عادی است.')}));
  host.querySelectorAll('[data-repeat-menu]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=btn.getAttribute('data-repeat-menu');const current=document.getElementById('repeatHistoryPopover');if(current&&current.dataset.repeatId===id){closeRepeatHistoryMenu();return}openRepeatHistoryMenu(btn,id)}));
 }
 document.addEventListener('click',e=>{
@@ -1377,12 +1378,12 @@ if(typeof originalFinish==='function')window.finishTest=async function(){
  const results=sessionResults;
  const cards=(testBaseQueue||[]).map(c=>{const result=results.get(c.id);return {cardId:c.id,snapshot:snapshotCard(c),side:result?.side||c._testSide||'front',ok:!!result?.ok}});
  const total=cards.length,known=cards.filter(x=>x.ok).length,wrong=total-known;
- if(total){const records=historyStore();records.push({id:uid(),created:Date.now(),title:sessionSource,total,known,wrong,cards});state.testHistory=records.slice(-20);await persist()}
+ if(total){const records=historyStore();records.push({id:uid(),created:Date.now(),title:sessionSource,total,known,wrong,cards,pinned:false});const pinned=records.filter(r=>r.pinned);const ordinary=records.filter(r=>!r.pinned).sort((a,b)=>a.created-b.created).slice(-20);state.testHistory=[...pinned,...ordinary].sort((a,b)=>a.created-b.created);await persist()}
  originalFinish.apply(this,arguments);renderHistory()
 };
 function install(){
  const tests=$('tests'),area=$('testArea');if(!tests||!area)return;
- if(!$('testHistoryPanel')){const panel=document.createElement('div');panel.className='card';panel.id='testHistoryPanel';panel.style.marginTop='15px';panel.innerHTML='<h2>تاریخچه ۲۰ آزمون آخر</h2><p class="muted">نتایج حتی پس از بستن برنامه باقی می‌مانند. هر آزمون را می‌توانی دوباره با همان کارت‌ها انجام بدهی.</p><div id="testHistoryList"></div>';area.before(panel)}
+ if(!$('testHistoryPanel')){const panel=document.createElement('div');panel.className='card';panel.id='testHistoryPanel';panel.style.marginTop='15px';panel.innerHTML='<h2>تاریخچه آزمون‌ها</h2><p class="muted">۲۰ آزمون عادی آخر نگه داشته می‌شوند؛ آزمون‌های نشان‌دار جدا از این محدودیت محفوظ می‌مانند. هر آزمون را می‌توانی با همان کارت‌ها دوباره انجام بدهی.</p><div id="testHistoryList"></div>';area.before(panel)}
  renderHistory()
 }
 const oldGo=window.go;
