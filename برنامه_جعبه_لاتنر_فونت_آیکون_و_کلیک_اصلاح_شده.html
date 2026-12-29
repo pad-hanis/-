@@ -216,6 +216,8 @@ const oldRenderCards2=renderCards;renderCards=function(){oldRenderCards2();docum
 // Remove legacy star UI and second-round star behavior
 const oldShowTest2=showTest;showTest=function(){oldShowTest2();document.querySelectorAll('.star-button').forEach(x=>x.remove())};
 function prepareTest(arr){let count=Math.max(1,Math.min(500,+$('testRoundCount')?.value||+$('testCount').value||10));testMaxRounds=Math.max(1,Math.min(5,+$('testRoundCountRounds')?.value||1));if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);testBaseQueue=arr.slice(0,count);testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();window.beginTestSession($('testName')?.value.trim()||'آزمون معمولی');document.body.classList.add('quiz-active');showTest()}
+// Expose the internal launcher so the separate history script can start a session safely.
+window.prepareTestSession=prepareTest;
 startTest=function(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length)return toast('این محدوده کارت ندارد.');state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();prepareTest(arr)};
 startWrongTest=function(){let f=$('testCollection').value,ids=cardResultIds(false),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length)return toast('در این محدوده کارت دارای آخرین پاسخ نادرست وجود ندارد.');prepareTest(arr)};
 startKnownTest=function(){let f=$('testCollection').value,ids=cardResultIds(true),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length)return toast('در این محدوده کارت دارای آخرین پاسخ درست وجود ندارد.');prepareTest(arr)};
@@ -1419,8 +1421,8 @@ window.repeatTestHistory=function(id,kind='all',settings={}){
   clearInterval(testTimer);testTimer=null;
   document.body.classList.remove('quiz-active');
   go('tests');
-  if(typeof prepareTest!=='function')throw new Error('مسیر استاندارد شروع آزمون در دسترس نیست');
-  prepareTest(cards);
+  if(typeof window.prepareTestSession!=='function')throw new Error('تابع شروع آزمون بارگذاری نشده است');
+  window.prepareTestSession(cards);
   void persist();
   return true;
  }catch(error){
