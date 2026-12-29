@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Study Clock | تایمر مطالعه و استراحت</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#283951;--text:#edf4ff;--muted:#9fb0c8;--cyan:#43d9e8;--pink:#d78bff;--green:#53d6a0;--yellow:#f3c969;--red:#ff7585;--radius:20px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -20%,#1c3c55 0,transparent 40%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:11px 15px;transition:.15s}button:hover{border-color:var(--cyan);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:linear-gradient(120deg,#087e91,#285a9a);border:0}.danger{color:#ff9ca8}.app{max-width:1120px;margin:auto;padding:28px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.eyebrow{font-size:12px;color:var(--cyan);letter-spacing:1px}.top h1{font-size:25px;margin:7px 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.card{background:linear-gradient(145deg,#16243a,#111c2e);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 12px 35px #0002}.clockboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clock{position:relative;min-height:230px;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:#101b2c;overflow:hidden}.clock:before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--tone,var(--cyan));opacity:.8}.clock.active{border-color:var(--tone,var(--cyan));box-shadow:0 0 0 1px var(--tone,var(--cyan)),0 12px 30px #0003;background:linear-gradient(145deg,color-mix(in srgb,var(--tone,var(--cyan)) 13%,#16243a),#101b2c)}.clock.study{--tone:var(--green)}.clock.rest{--tone:var(--yellow)}.clock.other{--tone:var(--pink)}.clock-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.clock-name{font-weight:800;font-size:17px}.tag{font-size:11px;color:var(--tone);border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);border-radius:30px;padding:5px 9px}.digits{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:2px;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;margin:18px 0}.clock-foot{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.clock-hint{text-align:center;color:var(--muted);font-size:12px;margin:13px 0 0}.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.controls button{flex:1;min-width:110px}.status{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:16px}.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}.dot.run{background:var(--green);box-shadow:0 0 12px var(--green)}.section-title{font-size:16px;margin:0 0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{padding:13px;border-radius:13px;background:#0e1929;border:1px solid var(--line)}.stat small{color:var(--muted);display:block}.stat b{display:block;font-size:22px;margin-top:6px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:var(--muted)}input{width:100%;background:#0c1727;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);outline:none}input:focus{border-color:var(--cyan)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.history{display:grid;gap:8px;max-height:300px;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#101b2c;font-size:12px}.history-item b{display:block;margin-bottom:4px}.history-item small{color:var(--muted)}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:13px}.note{font-size:11px;line-height:1.9;color:var(--muted);margin-top:13px}.toast{position:fixed;bottom:18px;left:18px;background:#1b3445;border:1px solid #3d7181;padding:11px 15px;border-radius:12px;display:none;z-index:5}.toast.show{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.clock{min-height:205px}}@media(max-width:520px){.app{padding:18px 12px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:21px}.clockboard{grid-template-columns:1fr}.clock{min-height:175px}.digits{font-size:44px;margin:12px 0}.card{padding:15px}.clock-foot{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="eyebrow">PERSONAL STUDY WORKSPACE</div><h1>ساعت شطرنجی مطالعه و استراحت</h1><div class="muted">هر لحظه فقط یک ساعت فعال است؛ زمان‌ها با بستن مرورگر هم حفظ می‌شوند.</div></div><div class="actions"><button id="exportBtn">خروجی پشتیبان</button><button id="importBtn">بازیابی پشتیبان</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
+<div class="layout">
+<main>
+<section class="card">
+<div class="status"><span class="dot" id="statusDot"></span><span id="statusText">تایمر متوقف است</span></div>
+<div class="clockboard">
+<div class="clock study" id="studyClock" role="button" tabindex="0" aria-label="شروع یا انتخاب مطالعه"><div class="clock-top"><span class="clock-name">📚 مطالعه</span><span class="tag">STUDY</span></div><div class="digits" id="studyTime">00:00:00</div><div class="clock-foot"><span>مجموع زمان مطالعه</span><b id="studyTotal">00:00:00</b></div></div>
+<div class="clock rest" id="restClock" role="button" tabindex="0" aria-label="شروع یا انتخاب استراحت"><div class="clock-top"><span class="clock-name">☕ استراحت</span><span class="tag">BREAK</span></div><div class="digits" id="restTime">00:00:00</div><div class="clock-foot"><span>مجموع زمان استراحت</span><b id="restTotal">00:00:00</b></div></div>
+<div class="clock other" id="otherClock" role="button" tabindex="0" aria-label="شروع یا انتخاب زمان متفرقه"><div class="clock-top"><span class="clock-name" id="otherTitle">🧩 زمان متفرقه</span><span class="tag">OTHER</span></div><div class="digits" id="otherTime">00:00:00</div><div class="clock-foot"><span>مجموع زمان متفرقه</span><b id="otherTotal">00:00:00</b></div></div>
+<div class="clock" id="todayClock" style="--tone:var(--cyan);cursor:default"><div class="clock-top"><span class="clock-name">📅 جمع امروز</span><span class="tag">TODAY</span></div><div class="digits" id="todayTime">00:00:00</div><div class="clock-foot"><span>مطالعه + استراحت + متفرقه</span><b id="todayStudy">مطالعه: 00:00:00</b></div></div>
+</div>
+<p class="clock-hint">برای شروع یا جابه‌جایی، روی ساعت موردنظر کلیک کن. با انتخاب ساعت دیگر، ساعت قبلی خودکار متوقف و ثبت می‌شود.</p>
+<div class="controls"><button class="primary" id="stopBtn">■ توقف</button><button id="resetBtn" class="danger" hidden>↺ ریست زمان فعلی</button></div>
+</section>
+<section class="card" style="margin-top:16px">
+<h2 class="section-title">تنظیم نام زمان متفرقه</h2>
+<div class="row"><div class="field" style="flex:2"><label for="otherName">عنوان دلخواه</label><input id="otherName" maxlength="30" value="زمان متفرقه" placeholder="مثلاً کارهای شخصی"></div><button id="saveName" style="align-self:end;margin-bottom:13px">ذخیره نام</button></div>
+<p class="note">توقف، زمان را نگه می‌دارد. پس از توقف، دکمهٔ ریست ظاهر می‌شود. با شروع دوباره، زمان از همان‌جا ادامه پیدا می‌کند؛ با ریست، فقط نوبت فعلی صفر می‌شود و مجموع‌های ثبت‌شده حذف نمی‌شوند.</p>
+</section>
+</main>
+<aside>
+<section class="card"><h2 class="section-title">خلاصه زمان‌ها</h2><div class="stats"><div class="stat"><small>مطالعه امروز</small><b id="sumStudy">00:00:00</b></div><div class="stat"><small>استراحت امروز</small><b id="sumRest">00:00:00</b></div><div class="stat"><small>متفرقه امروز</small><b id="sumOther">00:00:00</b></div><div class="stat"><small>کل امروز</small><b id="sumAll">00:00:00</b></div></div></section>
+<section class="card" style="margin-top:16px"><div class="clock-top"><h2 class="section-title">سوابق ثبت‌شده</h2><button id="clearHistory" class="danger" style="padding:7px 10px;font-size:11px">پاک‌کردن سوابق</button></div><div class="history" id="history"><div class="empty">هنوز نوبتی ثبت نشده است.</div></div></section>
+<section class="card" style="margin-top:16px"><h2 class="section-title">نکته درباره ماندگاری</h2><p class="note">زمان‌سنج با ذخیره‌سازی محلی همین مرورگر کار می‌کند. با بستن تب، بستن Chrome یا خاموش‌شدن لپ‌تاپ، زمان از بین نمی‌رود و هنگام بازگشت از روی ساعت واقعی محاسبه می‌شود. اطلاعات روی همین مرورگر و همین دستگاه است؛ پاک‌کردن داده‌های سایت یا استفاده از حالت ناشناس می‌تواند آن را حذف کند. برای انتقال یا نگهداری نسخهٔ جداگانه، خروجی پشتیبان بگیر.</p></section>
+</aside>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{'use strict';
+const KEY='studyClockChess.v1';
+const $=id=>document.getElementById(id);
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>({version:1,mode:null,running:false,startedAt:null,sessionMs:0,totals:{study:0,rest:0,other:0},daily:{},history:[],otherName:'زمان متفرقه'});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){data=null}
+if(!data||data.version!==1)data=fresh();
+data.totals=data.totals||{study:0,rest:0,other:0};data.daily=data.daily||{};data.history=Array.isArray(data.history)?data.history:[];data.sessionMs=Math.max(0,Number(data.sessionMs)||0);
+let toastTimer;
+function notify(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){notify('ذخیره‌سازی مرورگر در دسترس نیست؛ خروجی پشتیبان بگیر.')} }
+function elapsed(){return data.sessionMs+(data.running&&data.startedAt?Math.max(0,Date.now()-data.startedAt):0)}
+function fmt(ms){let n=Math.floor(Math.max(0,ms)/1000),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')}
+function total(mode){return (Number(data.totals[mode])||0)+(data.mode===mode?elapsed():0)}
+function todayTotals(){const d=data.daily[todayKey()]||{study:0,rest:0,other:0};const out={study:d.study||0,rest:d.rest||0,other:d.other||0};if(data.mode&&data.running&&data.startedAt){const start=data.startedAt;const now=Date.now();if(todayKey(new Date(start))===todayKey())out[data.mode]+=Math.max(0,now-start)}return out}
+function dayKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function addDaily(mode,ms,start,end){let cursor=start;while(cursor<end){const boundary=new Date(cursor);boundary.setHours(24,0,0,0);const stop=Math.min(end,boundary.getTime());const key=dayKey(new Date(cursor));data.daily[key]=data.daily[key]||{study:0,rest:0,other:0};data.daily[key][mode]=(data.daily[key][mode]||0)+(stop-cursor);cursor=stop} }
+function settle(){if(!data.running||!data.startedAt||!data.mode)return;const now=Date.now(),start=data.startedAt,delta=Math.max(0,now-start);data.sessionMs+=delta;data.totals[data.mode]=(data.totals[data.mode]||0)+delta;addDaily(data.mode,delta,start,now);data.startedAt=null;data.running=false}
+function finishSession(){if(!data.mode||elapsed()<=0){data.sessionMs=0;data.mode=null;data.running=false;data.startedAt=null;return}const ms=elapsed();data.history.unshift({id:Date.now()+Math.random(),mode:data.mode,name:modeName(data.mode),ms,endedAt:Date.now()});data.history=data.history.slice(0,200);data.sessionMs=0;data.mode=null;data.running=false;data.startedAt=null}
+function modeName(mode){return mode==='study'?'مطالعه':mode==='rest'?'استراحت':data.otherName||'زمان متفرقه'}
+function start(mode){if(!['study','rest','other'].includes(mode))return;if(data.mode===mode&&data.running)return;if(data.running)settle();if(data.mode&&data.mode!==mode&&data.sessionMs>0)finishSession();data.mode=mode;data.running=true;data.startedAt=Date.now();save();render()}
+function stop(){if(!data.running){notify('تایمر در حال اجرا نیست.');return}settle();save();render();notify('تایمر متوقف شد؛ زمان حفظ شد.')}
+function reset(){if(data.running){notify('ابتدا تایمر را متوقف کن.');return}if(!data.mode){notify('زمان فعالی برای ریست وجود ندارد.');return}data.sessionMs=0;data.mode=null;data.startedAt=null;save();render();notify('زمان نوبت فعلی صفر شد.')}
+function render(){const current=elapsed();for(const mode of ['study','rest','other']){$(mode+'Time').textContent=fmt(data.mode===mode?current:0);$(mode+'Total').textContent=fmt(total(mode));$(mode+'Clock').classList.toggle('active',data.mode===mode)}$('otherTitle').textContent='🧩 '+(data.otherName||'زمان متفرقه');$('otherName').value=data.otherName||'زمان متفرقه';$('statusDot').classList.toggle('run',data.running);$('statusText').textContent=data.running?'در حال '+modeName(data.mode):data.mode?'متوقف · '+modeName(data.mode):'تایمر متوقف است';$('stopBtn').disabled=!data.running;$('resetBtn').hidden=!(data.mode&&!data.running);const d=todayTotals(),sum=d.study+d.rest+d.other;$('todayTime').textContent=fmt(sum);$('todayStudy').textContent='مطالعه: '+fmt(d.study);$('sumStudy').textContent=fmt(d.study);$('sumRest').textContent=fmt(d.rest);$('sumOther').textContent=fmt(d.other);$('sumAll').textContent=fmt(sum);renderHistory()}
+function renderHistory(){const host=$('history');if(!data.history.length){host.innerHTML='<div class="empty">هنوز نوبتی ثبت نشده است.</div>';return}host.innerHTML=data.history.slice(0,40).map(x=>'<div class="history-item"><div><b>'+esc(x.name)+'</b><small>'+new Date(x.endedAt).toLocaleString('fa-IR')+'</small></div><strong dir="ltr">'+fmt(x.ms)+'</strong></div>').join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+['study','rest','other'].forEach(m=>{$(m+'Clock').addEventListener('click',()=>start(m));$(m+'Clock').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(m)}})});
+$('stopBtn').addEventListener('click',stop);$('resetBtn').addEventListener('click',reset);
+$('saveName').addEventListener('click',()=>{const name=$('otherName').value.trim();if(!name){notify('نام نمی‌تواند خالی باشد.');return}data.otherName=name.slice(0,30);save();render();notify('نام زمان متفرقه ذخیره شد.')});
+$('clearHistory').addEventListener('click',()=>{if(!confirm('سوابق ثبت‌شده پاک شوند؟ مجموع زمان‌ها حفظ می‌شوند.'))return;data.history=[];save();render();notify('سوابق پاک شد.')});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='study-clock-backup.json';a.click();URL.revokeObjectURL(url)});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.version!==1||!x.totals||!x.daily)throw Error('invalid');if(!confirm('اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟'))return;data=x;save();render();notify('نسخه پشتیبان بازیابی شد.')}catch(err){notify('فایل پشتیبان معتبر نیست.')}finally{e.target.value=''}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();save()}});
+window.addEventListener('beforeunload',save);
+if(data.running&&data.startedAt){/* زمان با اختلاف ساعت واقعی بازیابی می‌شود؛ نیازی به اجرای پس‌زمینه نیست. */}
+render();setInterval(render,500);
+})();
+</script>
+</body></html>
