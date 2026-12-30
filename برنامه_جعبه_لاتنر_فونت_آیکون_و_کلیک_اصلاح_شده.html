@@ -51,7 +51,7 @@ body.quiz-active #testArea .quiz-actions button{min-width:115px}
 <section class="page" id="library"><div class="sectionhead"><h2>کتابخانه مطالب</h2><div class="actions"><button onclick="newCollection()">＋ مجموعه</button><button onclick="openCard()">＋ محتوا</button></div></div><div class="formgrid"><div class="field"><label>جست‌وجو</label><input id="searchLibrary" placeholder="نام مجموعه یا محتوا..." oninput="renderLibrary()"></div><div class="field"><label>فیلتر مجموعه</label><select id="filterCollection" onchange="renderLibrary()"><option value="">همه مجموعه‌ها</option></select></div></div><div id="collectionList" class="list"></div><div class="sectionhead"><h2>مطالب</h2><span class="muted" id="contentCount"></span></div><div id="contentList" class="list"></div></section>
 <section class="page" id="cards"><div class="sectionhead"><h2>مدیریت فلش‌کارت‌ها</h2><button class="primary" onclick="openCard()">＋ افزودن کارت</button></div><div class="formgrid"><div class="field"><label>جست‌وجوی کارت</label><input id="searchCards" oninput="renderCards()" placeholder="جست‌وجو در پرسش و پاسخ"></div><div class="field"><label>مجموعه</label><select id="cardCollectionFilter" onchange="renderCards()"><option value="">همه مجموعه‌ها</option></select></div></div><div id="cardsList" class="list"></div></section>
 <section class="page" id="study"><div class="card"><div class="sectionhead"><div><h2>مرور جعبه لایتنر</h2><div class="muted" id="studySub">کارت‌های سررسیدشده</div></div><button onclick="resetStudy()">شروع دوباره</button></div><div class="formgrid study-options"><div class="field"><label>تعداد دور مرور</label><select id="studyRounds" onchange="state.settings.studyRounds=+this.value;persist()"><option value="1">یک دور</option><option value="3">سه دور</option><option value="5">پنج دور</option></select></div><div class="field"><label>ترتیب کارت‌ها</label><select id="studyOrder" onchange="state.settings.studyOrder=this.value;persist()"><option value="random">تصادفی در هر دور</option><option value="ordered">به ترتیب خانه لایتنر</option></select></div></div><div id="studyArea"><div class="empty">برای شروع، کارت بساز یا کارت‌های موعددار را مرور کن.</div></div></div></section>
-<section class="page" id="tests"><div class="grid two"><div class="card"><h2>تنظیم آزمون</h2><div class="field"><label>محدوده</label><select id="testCollection"><option value="">همه مجموعه‌ها</option></select></div><div class="formgrid"><div class="field"><label>تعداد پرسش</label><input type="number" id="testCount" value="10" min="1" max="500"></div><div class="field"><label>زمان هر پرسش (ثانیه، صفر = بدون محدودیت)</label><input type="number" id="testTimer" value="0" min="0"></div></div><div class="field"><label>ترتیب کارت‌ها</label><select id="testOrder"><option value="random">تصادفی</option><option value="ordered">به ترتیب</option></select></div><div class="field"><label>جهت پرسش</label><select id="testDirection"><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="muted collection-count" id="testAvailableCount">تعداد کارت‌های این محدوده: ۰</div><div class="field"><label><input id="testAutoPlay" type="checkbox" checked style="width:auto;margin-left:8px"> پخش خودکار صوتِ سمتِ نمایش‌داده‌شده (یک بار برای هر پرسش)</label></div><div class="actions"><button class="primary" onclick="startTest()">شروع آزمون</button><button onclick="startWrongTest()">تمرین غلط‌های این مجموعه</button><button onclick="startKnownTest()">تمرین کارت‌های بلدبودم</button></div></div><div class="card"><h2>راهنمای آزمون</h2><p class="muted" style="line-height:2">پاسخ را خودت بررسی کن و نتیجه را ثبت کن. برای پاسخ‌های متنی، مقایسه ساده متنی در نظر گرفته شده است؛ تشخیص معنایی پاسخ‌های تشریحی تضمین‌شده نیست.</p><div class="pill">خودارزیابی + مقایسه متنی</div></div></div><div class="card" id="testArea" style="margin-top:15px"><div class="empty">آزمونی شروع نشده است.</div></div></section>
+<section class="page" id="tests"><div class="grid two"><div class="card"><h2>تنظیم آزمون</h2><div class="field"><label>نام آزمون</label><input id="testName" type="text" maxlength="80" placeholder="مثلاً آزمون اصلی"></div><div class="field"><label>محدوده</label><select id="testCollection"><option value="">همه مجموعه‌ها</option></select></div><div class="formgrid"><div class="field"><label>تعداد پرسش</label><input type="number" id="testCount" value="10" min="1" max="500"></div><div class="field"><label>زمان هر پرسش (ثانیه، صفر = بدون محدودیت)</label><input type="number" id="testTimer" value="0" min="0"></div></div><div class="field"><label>ترتیب کارت‌ها</label><select id="testOrder"><option value="random">تصادفی</option><option value="ordered">به ترتیب</option></select></div><div class="field"><label>جهت پرسش</label><select id="testDirection"><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="muted collection-count" id="testAvailableCount">تعداد کارت‌های این محدوده: ۰</div><div class="field"><label><input id="testAutoPlay" type="checkbox" checked style="width:auto;margin-left:8px"> پخش خودکار صوتِ سمتِ نمایش‌داده‌شده (یک بار برای هر پرسش)</label></div><div class="actions"><button class="primary" onclick="startTest()">شروع آزمون</button><button onclick="startWrongTest()">تمرین غلط‌های این مجموعه</button><button onclick="startKnownTest()">تمرین کارت‌های بلدبودم</button></div></div><div class="card"><h2>راهنمای آزمون</h2><p class="muted" style="line-height:2">پاسخ را خودت بررسی کن و نتیجه را ثبت کن. برای پاسخ‌های متنی، مقایسه ساده متنی در نظر گرفته شده است؛ تشخیص معنایی پاسخ‌های تشریحی تضمین‌شده نیست.</p><div class="pill">خودارزیابی + مقایسه متنی</div></div></div><div class="card" id="testArea" style="margin-top:15px"><div class="empty">آزمونی شروع نشده است.</div></div></section>
 <section class="page" id="analytics"><div class="grid stats"><div class="card"><div class="statlabel">پاسخ‌ها</div><div class="statnum" id="aAttempts">۰</div></div><div class="card"><div class="statlabel">درست</div><div class="statnum" id="aCorrect">۰</div></div><div class="card"><div class="statlabel">نادرست</div><div class="statnum" id="aWrong">۰</div></div><div class="card"><div class="statlabel">دقت کلی</div><div class="statnum" id="aAccuracy">—</div></div></div><div class="grid two"><div class="card"><h2>عملکرد هفت روز اخیر</h2><div id="analyticsChart" class="chart"></div></div><div class="card"><h2>کارت‌های نیازمند توجه</h2><div id="weakCards" class="list"></div></div></div></section>
 <section class="page" id="settings"><div class="grid two"><div class="card"><h2>تنظیمات جعبه لایتنر</h2><div class="field"><label>تعداد خانه‌ها</label><input id="boxCount" type="number" min="2" max="20" value="6"></div><div class="field"><label>فاصله مرور هر خانه (روز؛ با کاما جدا کن)</label><input id="intervals" value="0,1,3,7,14,30"></div><div class="field"><label>حالت مرور</label><select id="reviewMode"><option value="hybrid">ترکیبی: جعبه + پیشنهاد هوشمند</option><option value="classic">کلاسیک: فقط جعبه</option></select></div><div class="formgrid"><div class="field"><label>زمان هر کارت (ثانیه؛ صفر = بدون محدودیت)</label><input id="reviewSeconds" type="number" min="0" value="0"></div><div class="field"><label>رفتار در حالت بلد نبودم</label><select id="hardMode"><option value="reset">بازگشت به خانه اول</option><option value="stay">ماندن در همان خانه</option></select></div></div><div class="field"><label>رمز حذف امن (۳ رقم یا ۳ حرف)</label><input id="deletePin" maxlength="3" placeholder="سه رقم یا حرف"></div><button class="primary" onclick="saveSettings()">ذخیره تنظیمات</button><p class="muted">رمز حذف فقط روی همین دستگاه ذخیره می‌شود. نسخه پشتیبان را جداگانه نگه دار.</p></div><div class="card"><h2>ظاهر برنامه</h2><div class="field"><label>تم</label><select id="theme"><option value="dark">تیره</option><option value="light">روشن</option></select></div><div class="field"><label>رنگ تأکیدی</label><input type="color" id="accent" value="#43d9e8"></div><button onclick="saveTheme()">اعمال ظاهر</button><p class="muted">ظاهر تیره پیش‌فرض است. تنظیمات در همین دستگاه ذخیره می‌شوند.</p></div></div>
 <div class="card" style="margin-top:15px"><h2>ذخیره‌سازی، انتقال و پشتیبان‌گیری</h2><p class="muted" style="line-height:2">نسخه پشتیبان شامل مجموعه‌ها، کارت‌ها، برنامه مرور و آمار است. برای انتقال به دستگاه دیگر، خروجی را در دستگاه اول بگیر و در دستگاه دوم بازیابی کن. همگام‌سازی خودکار زنده بین دو دستگاه به سرویس/همراه همگام‌ساز روی شبکه محلی نیاز دارد و در این نسخه فایل انتقال و ادغام دستی فراهم شده است.</p><div class="actions"><button class="primary" onclick="backup()">⬇ دریافت نسخه پشتیبان</button><label class="buttonlike"><input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restoreBackup(event)"><button onclick="document.getElementById('restoreFile').click()">⬆ بازیابی / ادغام نسخه</button></label><button class="danger" onclick="requestDelete('all','all')">پاک‌کردن همه اطلاعات</button></div><div class="pill" id="storageStatus" style="margin-top:14px">ذخیره‌سازی محلی فعال</div></div>
@@ -141,7 +141,7 @@ function showStudy(){clearInterval(studyTimer);studyTimer=null;stopActiveAudio()
 function revealStudy(){let c=studyQueue[studyIndex],dir=studyDirection,answer=dir==='reverse'?c.front:c.back,audio=dir==='reverse'?c.frontAudio:c.backAudio;stopActiveAudio();$('studyFace').innerHTML=playableText(answer,audio);$('studyButtons').style.display='flex';$('revealBtn').style.display='none';if(audio)playTestAudioOnce(audio);startStudyClock(+(state.settings.reviewSeconds||0))}
 async function gradeStudy(ok,auto=false){clearInterval(studyTimer);studyTimer=null;stopActiveAudio();let c=studyQueue[studyIndex],n=state.settings.boxCount,ints=state.settings.intervals;c.practiceStatus=ok?'known':'wrong';if(ok){c.right=(c.right||0)+1;c.box=Math.min(n-1,c.box+1)}else{c.wrong=(c.wrong||0)+1;studyMissedIds.add(c.id);if((state.settings.hardMode||'reset')==='reset')c.box=0}let days=ints[c.box]??(c.box?Math.pow(2,c.box-1):0);c.due=Date.now()+days*86400000;state.logs.push({id:uid(),card:c.id,ok,day:dateKey(),time:Date.now(),auto:!!auto});await persist();studyIndex++;showStudy();renderDash()}
 function buildTestItems(cards){let mode=$('testDirection')?.value||'forward';return cards.map((c,i)=>{let side=mode==='reverse'?'back':mode==='alternate'?(i%2?'back':'front'):mode==='random'?(Math.random()<.5?'back':'front'):'front';return {...c,_testSide:side,_testLogId:null}})}
-function startTest(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length){toast('این محدوده کارت ندارد.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();testBaseQueue=arr.slice(0,Math.max(1,Math.min(500,+$('testCount').value||10)));testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
+function startTest(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length){toast('این محدوده کارت ندارد.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();testBaseQueue=arr.slice(0,Math.max(1,Math.min(arr.length,+$('testCount').value||10)));testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
 function cardResultIds(ok){
   // هر کارت فقط در گروه آخرین نتیجه ثبت‌شده قرار می‌گیرد؛ سابقهٔ قدیمی‌تر گروه دوم را آلوده نمی‌کند.
   const latest=new Map();
@@ -156,7 +156,7 @@ function cardResultIds(ok){
 }
 function startWrongTest(){let f=$('testCollection').value,ids=cardResultIds(false),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length){toast(f?'در این مجموعه کارتی با سابقهٔ پاسخ نادرست پیدا نشد.':'هنوز هیچ پاسخ نادرستی ثبت نشده است.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);let limit=Math.max(1,Math.min(500,+$('testCount').value||arr.length));testBaseQueue=arr.slice(0,limit);testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
 function startKnownTest(){let f=$('testCollection').value,ids=cardResultIds(true),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length){toast(f?'در این مجموعه کارتی با سابقهٔ پاسخ درست پیدا نشد.':'هنوز هیچ پاسخ درستی ثبت نشده است.');return}if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);let limit=Math.max(1,Math.min(500,+$('testCount').value||arr.length));testBaseQueue=arr.slice(0,limit);testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
-function finishTest(){clearInterval(testTimer);testTimer=null;stopActiveAudio();document.body.classList.remove('quiz-active');$('testArea').innerHTML=`<div class="empty">آزمون تمام شد. ${fa(testBaseQueue.length)} کارت بررسی شد. <div class="actions" style="justify-content:center;margin-top:16px"><button class="primary" onclick="go('dashboard')">بازگشت به داشبورد</button><button onclick="go('tests')">تنظیم آزمون جدید</button></div></div>`;renderAnalytics()}
+function finishTest(){clearInterval(testTimer);testTimer=null;stopActiveAudio();document.body.classList.remove('quiz-active');const total=new Set((testBaseQueue||[]).map(c=>c.id)).size,wrongIds=new Set([...(testMissedIds||[])]),wrong=[...(testBaseQueue||[])].filter(c=>wrongIds.has(c.id)),wrongCount=new Set(wrong.map(c=>c.id)).size,knownCount=Math.max(0,total-wrongCount),wrongList=wrong.slice(0,30).map(c=>'<div class="item"><span>'+esc(c.front||'بدون عنوان')+'</span><span class="pill">بلد نبودم</span></div>').join('');$('testArea').innerHTML=`<div class="empty"><h2>نتیجه آزمون</h2><div class="grid three" style="margin:18px 0"><div class="card"><div class="statlabel">کل کارت‌ها</div><div class="statnum">${fa(total)}</div></div><div class="card"><div class="statlabel">بلد بودم</div><div class="statnum" style="color:var(--green)">${fa(knownCount)}</div></div><div class="card"><div class="statlabel">بلد نبودم</div><div class="statnum" style="color:var(--red)">${fa(wrongCount)}</div></div></div>${wrongCount?'<p>فهرست کارت‌هایی که بلد نبودی:</p><div class="list" style="text-align:right;max-height:260px;overflow:auto">'+wrongList+(wrongCount>30?'<div class="muted">و '+fa(wrongCount-30)+' کارت دیگر...</div>':'')+'</div><p>نتیجه‌ها ذخیره شده‌اند؛ می‌توانی فقط همین کارت‌ها را دوباره تمرین کنی.</p>':''}<div class="actions" style="justify-content:center;margin-top:16px">${wrongCount?'<button class="primary" onclick="startWrongTest()">تمرین دوباره بلدنبوده‌ها</button>':''}<button onclick="go('dashboard')">بازگشت به داشبورد</button><button onclick="go('tests')">تنظیم آزمون جدید</button></div></div>`;renderAnalytics()}
 function showTest(){clearInterval(testTimer);testTimer=null;stopActiveAudio();let area=$('testArea');if(testIndex>=testQueue.length){finishTest();return}testAnswerRevealed=false;let c=testQueue[testIndex],seconds=Math.max(0,+$('testTimer').value||0),side=c._testSide||'front';let prompt=side==='back'?c.back:c.front,audio=side==='back'?c.backAudio:c.frontAudio;area.innerHTML=`<div class="quiz-screen" style="${collectionStyle(c.collection)}"><div class="quiz-progress">دور ${fa(testRound)} · پرسش ${fa(testIndex+1)} از ${fa(testQueue.length)} ${collectionBadge(c.collection)} <span class="quiz-timer" id="timerText"></span><button class="star-button ${c.starred?'active':''}" data-star-card="${c.id}" onclick="toggleCardStar('${c.id}')">${c.starred?'★':'☆'}</button></div><div class="quiz-prompt" id="testPrompt">${playableText(prompt,audio)}</div><div id="testAnswer" class="quiz-prompt" style="display:none;border-color:var(--green);margin-top:12px"></div><div class="quiz-actions"><button id="revealTestBtn" onclick="revealTestAnswer()">نمایش پاسخ</button><button class="good" id="testKnownBtn" onclick="gradeTest(true)">بلد بودم</button><button class="bad" onclick="gradeTest(false)">بلد نبودم</button><button onclick="skipTest()">رد کردن</button></div><div class="quiz-nav"><button onclick="previousTest()" ${testIndex===0?'disabled':''}>→ قبلی</button><button class="danger" onclick="exitTest()">⏹ خروج از آزمون</button></div></div>`;if($('testAutoPlay').checked&&audio)playTestAudioOnce(audio);if(seconds>0){let left=seconds;$('timerText').textContent=' · '+fa(left)+' ثانیه';testTimer=setInterval(()=>{left--;$('timerText').textContent=' · '+fa(Math.max(0,left))+' ثانیه';if(left<=0){clearInterval(testTimer);testTimer=null;stopActiveAudio();skipTest(true)}},1000)}}
 function revealTestAnswer(){if(testAnswerRevealed)return;let c=testQueue[testIndex],side=c._testSide||'front',answer=side==='back'?c.front:c.back,audio=side==='back'?c.frontAudio:c.backAudio;testAnswerRevealed=true;stopActiveAudio();$('testAnswer').style.display='block';$('testAnswer').innerHTML='<strong>پاسخ صحیح:</strong><div style="margin-top:10px">'+playableText(answer,audio)+'</div>';$('revealTestBtn').style.display='none';$('testKnownBtn').style.display='none';if(audio)playTestAudioOnce(audio);let seconds=Math.max(0,+$('testTimer').value||0);if(seconds>0){clearInterval(testTimer);let left=seconds;$('timerText').textContent=' · '+fa(left)+' ثانیه';testTimer=setInterval(()=>{left--;$('timerText').textContent=' · '+fa(Math.max(0,left))+' ثانیه';if(left<=0){clearInterval(testTimer);testTimer=null;stopActiveAudio();skipTest(true)}},1000)}}
 function previousTest(){if(testIndex<=0)return;clearInterval(testTimer);testTimer=null;stopActiveAudio();testIndex--;showTest()}
@@ -165,7 +165,7 @@ async function gradeTest(ok){if(ok&&testAnswerRevealed){toast('بعد از نم�
 async function skipTest(auto=false){clearInterval(testTimer);testTimer=null;stopActiveAudio();let c=testQueue[testIndex],source=c?state.cards.find(x=>x.id===c.id)||c:null;if(auto&&c&&source){source.practiceStatus='wrong';testMissedIds.add(c.id);let old=c._testLogId?state.logs.find(x=>x.id===c._testLogId):null;if(old){if(old.ok)source.right=Math.max(0,(source.right||0)-1);else source.wrong=Math.max(0,(source.wrong||0)-1);old.ok=false;old.time=Date.now()}else{let log={id:uid(),card:c.id,ok:false,day:dateKey(),time:Date.now(),test:true,testSide:c._testSide||'front',auto:true};state.logs.push(log);c._testLogId=log.id}source.wrong=(source.wrong||0)+1;await persist()}testIndex++;showTest()}
 function renderAnalytics(){let n=state.logs.length,yes=state.logs.filter(x=>x.ok).length;$('aAttempts').textContent=fa(n);$('aCorrect').textContent=fa(yes);$('aWrong').textContent=fa(n-yes);$('aAccuracy').textContent=n?Math.round(yes/n*100)+'٪':'—';drawWeek($('analyticsChart'));let weak=state.cards.filter(c=>(c.wrong||0)>0).sort((a,b)=>(b.wrong||0)-(a.wrong||0)).slice(0,8);$('weakCards').innerHTML=weak.map(c=>`<div class="item"><div><b>${esc(c.front)} ${c.frontAudio?'<span title="دارای صوت">🔊</span>':''}</b><br><small>${c.backAudio?'🔊 صوت پاسخ · ':''}${esc(collName(c.collection))}</small></div><span class="pill">${fa(c.wrong)} خطا</span></div>`).join('')||'<div class="empty">هنوز داده کافی برای تحلیل وجود ندارد.</div>'}
 let pendingDeletion=null,deleteCountdown=null;
-function requestDelete(type,id){pendingDeletion={type,id};let label=type==='card'?'این فلش‌کارت':type==='content'?'این محتوا':type==='collection'?'این مجموعه':'تمام اطلاعات برنامه';modal('حذف امن اطلاعات',`<div class="card" style="background:#291d2a;border-color:#74424e"><h3 style="color:#ff9ca8">⚠️ حذف اطلاعات مهم است</h3><p style="line-height:2">قرار است ${label} حذف شود. ابتدا ۲۰ ثانیه فرصت بررسی داری؛ سپس باید حذف را تأیید و رمز سه‌حرفی/سه‌رقمی را وارد کنی.</p><div class="statnum" id="deleteCount">۲۰</div><div class="muted">ثانیه تا فعال‌شدن تأیید نهایی</div></div><div class="field" style="margin-top:15px"><label>رمز حذف</label><input id="deleteConfirmPin" maxlength="3" placeholder="رمز سه‌حرفی یا سه‌رقمی"></div><div class="actions"><button id="deleteFinalBtn" class="danger" disabled onclick="executeDelete()">تأیید نهایی حذف</button><button onclick="cancelDelete()">انصراف و حفظ اطلاعات</button></div>`);let left=20;deleteCountdown=setInterval(()=>{left--;$('deleteCount').textContent=fa(left);if(left<=0){clearInterval(deleteCountdown);deleteCountdown=null;$('deleteFinalBtn').disabled=false;$('deleteCount').textContent='آماده تأیید'}},1000)}
+function requestDelete(type,id){pendingDeletion={type,id};let label=type==='card'?'این فلش‌کارت':type==='content'?'این محتوا':type==='collection'?'این مجموعه':'تمام اطلاعات برنامه';modal('حذف امن اطلاعات',`<div class="card" style="background:#291d2a;border-color:#74424e"><h3 style="color:#ff9ca8">⚠️ حذف اطلاعات مهم است</h3><p style="line-height:2">قرار است ${label} حذف شود. ابتدا ۱ ثانیه فرصت بررسی داری؛ سپس باید حذف را تأیید و رمز سه‌حرفی/سه‌رقمی را وارد کنی.</p><div class="statnum" id="deleteCount">۱</div><div class="muted">ثانیه تا فعال‌شدن تأیید نهایی</div></div><div class="field" style="margin-top:15px"><label>رمز حذف</label><input id="deleteConfirmPin" maxlength="3" placeholder="رمز سه‌حرفی یا سه‌رقمی"></div><div class="actions"><button id="deleteFinalBtn" class="danger" disabled onclick="executeDelete()">تأیید نهایی حذف</button><button onclick="cancelDelete()">انصراف و حفظ اطلاعات</button></div>`);let left=1;deleteCountdown=setInterval(()=>{left--;$('deleteCount').textContent=fa(left);if(left<=0){clearInterval(deleteCountdown);deleteCountdown=null;$('deleteFinalBtn').disabled=false;$('deleteCount').textContent='آماده تأیید'}},1000)}
 function cancelDelete(){if(deleteCountdown)clearInterval(deleteCountdown);deleteCountdown=null;pendingDeletion=null;closeModal();toast('حذف لغو شد؛ اطلاعات حفظ شدند.')}
 async function executeDelete(){if(!pendingDeletion)return;let pin=$('deleteConfirmPin').value.trim(),saved=state.settings.deletePin||'';if(!saved){toast('ابتدا در تنظیمات رمز حذف سه‌حرفی یا سه‌رقمی تعیین کن.');return}if(pin!==saved){toast('رمز اشتباه است؛ اطلاعات حفظ شدند.');return}let {type,id}=pendingDeletion;if(type==='card')state.cards=state.cards.filter(x=>x.id!==id);if(type==='content')state.contents=state.contents.filter(x=>x.id!==id);if(type==='collection'){state.collections=state.collections.filter(x=>x.id!==id);state.cards.forEach(x=>{if(x.collection===id)x.collection=''});state.contents.forEach(x=>{if(x.collection===id)x.collection=''})}if(type==='all')state={collections:[],cards:[],contents:[],logs:[],settings:{...state.settings},created:Date.now()};await persist();pendingDeletion=null;closeModal();fillSelects();renderDash();renderLibrary();renderCards();toast('حذف با تأیید زمان‌دار و رمز انجام شد.')}
 function saveSettings(){let count=Math.max(2,Math.min(20,+$('boxCount').value||6)),ints=$('intervals').value.split(',').map(x=>Math.max(0,+x.trim()||0));if(ints.length<count){toast('به تعداد خانه‌ها فاصله مرور وارد کن.');return}let pin=$('deletePin').value.trim();if(pin&&!/^[a-zA-Z0-9آ-ی]{3}$/.test(pin)){toast('رمز باید دقیقاً سه حرف یا رقم باشد.');return}state.settings={...state.settings,boxCount:count,intervals:ints.slice(0,count),reviewMode:$('reviewMode').value,reviewSeconds:Math.max(0,+$('reviewSeconds').value||0),hardMode:$('hardMode').value,deletePin:pin,testAutoPlay:$('testAutoPlay').checked,testDirection:$('testDirection').value};persist();toast('تنظیمات ذخیره شد.')}
@@ -215,7 +215,9 @@ window.linkFilesToCard=id=>{let c=state.cards.find(x=>x.id===id);if(!c)return;le
 const oldRenderCards2=renderCards;renderCards=function(){oldRenderCards2();document.querySelectorAll('.card-list-item').forEach(el=>{let b=el.querySelector('[onclick^="editCard("]');let id=b?.getAttribute('onclick')?.match(/editCard\('([^']+)'\)/)?.[1],c=state.cards.find(x=>x.id===id);if(c?.files?.length){let row=document.createElement('div');row.className='marker-row';row.innerHTML=c.files.map(fid=>{let f=(state.files||[]).find(x=>x.id===fid);return f?`<button class="marker-chip" onclick="previewFile('${fid}')">📎 ${esc2(f.name)}</button>`:''}).join('');el.querySelector('.card-list-faces')?.append(row)}})};
 // Remove legacy star UI and second-round star behavior
 const oldShowTest2=showTest;showTest=function(){oldShowTest2();document.querySelectorAll('.star-button').forEach(x=>x.remove())};
-function prepareTest(arr){let count=Math.max(1,Math.min(500,+$('testRoundCount')?.value||+$('testCount').value||10));testMaxRounds=Math.max(1,Math.min(5,+$('testRoundCountRounds')?.value||1));if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);testBaseQueue=arr.slice(0,count);testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();document.body.classList.add('quiz-active');showTest()}
+function prepareTest(arr){let count=Math.max(1,Math.min(500,+$('testRoundCount')?.value||+$('testCount').value||10));testMaxRounds=Math.max(1,Math.min(5,+$('testRoundCountRounds')?.value||1));if($('testOrder').value==='random')arr.sort(()=>Math.random()-.5);testBaseQueue=arr.slice(0,count);testQueue=buildTestItems(testBaseQueue);testIndex=0;testRound=1;testMissedIds=new Set();window.beginTestSession($('testName')?.value.trim()||'آزمون معمولی');document.body.classList.add('quiz-active');showTest()}
+// Expose the internal launcher so the separate history script can start a session safely.
+window.prepareTestSession=prepareTest;
 startTest=function(){let f=$('testCollection').value,arr=state.cards.filter(c=>!f||c.collection===f);if(!arr.length)return toast('این محدوده کارت ندارد.');state.settings.testAutoPlay=$('testAutoPlay').checked;state.settings.testDirection=$('testDirection').value;persist();prepareTest(arr)};
 startWrongTest=function(){let f=$('testCollection').value,ids=cardResultIds(false),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length)return toast('در این محدوده کارت دارای آخرین پاسخ نادرست وجود ندارد.');prepareTest(arr)};
 startKnownTest=function(){let f=$('testCollection').value,ids=cardResultIds(true),arr=state.cards.filter(c=>(!f||c.collection===f)&&ids.has(c.id));if(!arr.length)return toast('در این محدوده کارت دارای آخرین پاسخ درست وجود ندارد.');prepareTest(arr)};
@@ -755,7 +757,7 @@ const oldPersistPlus=window.persist;window.persist=async function(...a){let r=aw
       hints.className='quiz-key-hints';
       actions.after(hints);
     }
-    hints.innerHTML='<span><kbd>←</kbd> بلد بودم</span><span><kbd>↓</kbd> نمایش پاسخ</span><span><kbd>↑</kbd> نمایش سؤال</span><span><kbd>→</kbd> بلد نبودم</span><span><kbd>Enter</kbd> جابه‌جایی سؤال/پاسخ</span>';
+    hints.innerHTML='<span><kbd>←</kbd> بلد نبودم</span><span><kbd>↓</kbd> جابه‌جایی سؤال / پاسخ</span><span><kbd>↑</kbd> سؤال قبلی</span><span><kbd>→</kbd> بلد بودم</span><span><kbd>Enter</kbd> جابه‌جایی سؤال / پاسخ</span>';
   };
 
   const oldToggle=window.toggleTestCard;
@@ -773,27 +775,24 @@ const oldPersistPlus=window.persist;window.persist=async function(...a){let r=aw
   };
   window.revealTestAnswer=()=>window.toggleTestCard(true);
 
-  // Arrow-left = knew it; arrow-right = didn't know; down/up = answer/question.
-  // Enter toggles between the two card faces. Ignore shortcuts while typing in fields.
+  // چپ = بلد نبودم، راست = بلد بودم، پایین/Enter = نمایش پاسخ، بالا = کارت قبلی.
+  // میان‌برها هنگام تایپ در فیلدها غیرفعال‌اند.
   document.addEventListener('keydown',ev=>{
     if(!document.body.classList.contains('quiz-active'))return;
     const target=ev.target;
     if(target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName)))return;
     if(ev.key==='ArrowLeft'){
       ev.preventDefault();
-      $('testKnownBtn')?.click();
+      $('testUnknownBtn')?.click();
     }else if(ev.key==='ArrowRight'){
       ev.preventDefault();
-      $('testUnknownBtn')?.click();
-    }else if(ev.key==='ArrowDown'){
-      ev.preventDefault();
-      window.toggleTestCard(true);
-    }else if(ev.key==='ArrowUp'){
-      ev.preventDefault();
-      window.toggleTestCard(false);
-    }else if(ev.key==='Enter'){
+      $('testKnownBtn')?.click();
+    }else if(ev.key==='ArrowDown'||ev.key==='Enter'){
       ev.preventDefault();
       window.toggleTestCard();
+    }else if(ev.key==='ArrowUp'){
+      ev.preventDefault();
+      window.previousTest?.();
     }
   },true);
 
@@ -937,5 +936,553 @@ button.is-pressing{filter:brightness(1.2)!important;box-shadow:inset 0 2px 8px #
  document.addEventListener('pointercancel',()=>document.querySelectorAll('button.is-pressing').forEach(b=>b.classList.remove('is-pressing')));
 })();
 </script>
+
+
+<style id="desktop-workspace-fix">
+html,body{min-height:100%;margin:0}
+@media(min-width:761px){body{overflow:hidden}.app{height:100vh;min-height:0;overflow:hidden}.side{height:100vh;position:sticky;top:0;align-self:flex-start;overflow-y:auto}.main{height:100vh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-width:0}.page{min-width:0}}
+@media(max-width:760px){.main{min-height:100vh;overflow:visible}.app{min-height:100vh}}
+.dialog{max-height:90vh;overflow-y:auto;overscroll-behavior:contain}#modalBody{min-width:0}
+.collection-tree{display:flex;flex-direction:column;gap:8px}.collection-node{border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--panel);min-width:0}
+.collection-node-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.collection-node-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.collection-node-title b{overflow-wrap:anywhere}.collection-children{margin:10px 0 0 18px;padding-left:12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.collection-children[hidden]{display:none}.collection-toggle{min-width:34px;padding:5px 9px}
+.collection-test-picker{border:1px solid var(--line);border-radius:12px;padding:12px;max-height:280px;overflow:auto}
+.collection-test-picker .picker-row{display:flex;align-items:center;gap:8px;padding:6px 4px;min-height:34px}
+.collection-test-picker .picker-children{margin-right:20px;padding-right:10px;border-right:1px solid var(--line)}
+.collection-test-picker input[type=checkbox]{width:auto;min-width:17px}
+.collection-test-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.modal-actions-sticky{position:sticky;bottom:-1px;background:var(--panel);padding:10px 0 2px;display:flex;gap:9px;flex-wrap:wrap;z-index:2}
+</style>
+<script id="workspace-functionality-fix">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Hide only the study UI; retain all stored learning data and settings. */
+const nav=document.querySelector('#nav [data-page="study"]');if(nav)nav.remove();
+const study=document.getElementById('study');if(study)study.remove();
+const quick=document.querySelector('#dashboard .list .item');if(quick){const b=quick.querySelector('button');const t=quick.querySelector('b'),sm=quick.querySelector('small');if(t)t.textContent='شروع آزمون ترکیبی';if(sm)sm.textContent='تمرین از یک یا چند مجموعه انتخابی';if(b){b.textContent='آزمون';b.setAttribute('onclick',"go('tests')")}}
+document.querySelectorAll('button[onclick]').forEach(b=>{if(b.getAttribute('onclick').includes("go('study')")){b.textContent='آزمون و تمرین';b.setAttribute('onclick',"go('tests')")}});
+const oldGo=window.go;if(typeof oldGo==='function')window.go=function(p,...a){return oldGo.call(this,p==='study'?'tests':p,...a)};
+function children(parent){const cols=(typeof state!=='undefined'&&state.collections)||[];return cols.filter(c=>(c.parent||c.parentId||null)===(parent||null))}
+function nodeHtml(c){
+ const kids=children(c.id),own=(state.cards||[]).filter(x=>x.collection===c.id).length+(state.contents||[]).filter(x=>x.collection===c.id).length;
+ let s='<div class="collection-node" data-cnode="'+esc(c.id)+'"><div class="collection-node-head"><div class="collection-node-title">';
+ s+=kids.length?'<button type="button" class="collection-toggle" aria-expanded="false" onclick="toggleCollectionTree(\''+esc(c.id)+'\',this)">＋</button>':'<span style="display:inline-block;width:34px"></span>';
+ s+='<span>'+(esc(c.icon||'📘'))+'</span><div><b>'+esc(c.name)+'</b><br><small>'+fa(own)+' مورد مستقیم · '+(kids.length?fa(kids.length)+' زیرمجموعه':'بدون زیرمجموعه')+'</small></div></div><div class="actions"><button onclick="openCard(\''+esc(c.id)+'\')">＋ افزودن محتوا</button><button onclick="renameCollection(\''+esc(c.id)+'\')">ویرایش</button><button class="danger" onclick="requestDelete(\'collection\',\''+esc(c.id)+'\')">حذف</button></div></div><div class="collection-content-link"><button type="button" class="ghost" onclick="viewCollectionContents(\''+esc(c.id)+'\')">↓ دیدن محتوا و رفتن به فهرست پایین</button></div>';
+ if(kids.length)s+='<div class="collection-children" id="collection-children-'+esc(c.id)+'" hidden>'+kids.map(nodeHtml).join('')+'</div>';
+ return s+'</div>';
+}
+window.viewCollectionContents=function(id){const sel=$('filterCollection');if(sel){const opt=[...sel.options].find(o=>o.value===id);if(opt)sel.value=id;}window.renderLibrary?.();const target=$('contentList');const heading=target?.previousElementSibling;if(heading)heading.scrollIntoView({behavior:'smooth',block:'start'});else target?.scrollIntoView({behavior:'smooth',block:'start'});};
+window.toggleCollectionTree=(id,b)=>{const el=$('collection-children-'+id);if(!el)return;el.hidden=!el.hidden;b.textContent=el.hidden?'＋':'−';b.setAttribute('aria-expanded',String(!el.hidden))};
+const oldLibrary=window.renderLibrary;
+window.renderLibrary=function(){
+ if(typeof oldLibrary==='function')oldLibrary();
+ const host=$('collectionList');if(!host||typeof state==='undefined')return;
+ const q=($('searchLibrary')?.value||'').trim().toLowerCase(),filter=$('filterCollection')?.value||'';
+ let roots=children(null);
+ if(filter)roots=roots.filter(c=>c.id===filter||desc(c.id).has(filter));
+ if(q){
+  const has=id=>{const c=(state.collections||[]).find(x=>x.id===id);return !!c&&(String(c.name||'').toLowerCase().includes(q)||children(id).some(k=>has(k.id)))};
+  roots=children(null).filter(c=>has(c.id));if(filter)roots=roots.filter(c=>c.id===filter||desc(c.id).has(filter));
+ }
+ host.classList.add('collection-tree');host.innerHTML=roots.map(nodeHtml).join('')||'<div class="empty">مجموعه‌ای پیدا نشد.</div>';
+ if(q)host.querySelectorAll('.collection-node').forEach(el=>{let c=(state.collections||[]).find(x=>x.id===el.dataset.cnode);while(c&&(c.parent||c.parentId)){let p=c.parent||c.parentId,box=$('collection-children-'+p);if(box){box.hidden=false;let b=host.querySelector('[data-cnode="'+CSS.escape(p)+'"] .collection-toggle');if(b){b.textContent='−';b.setAttribute('aria-expanded','true')}}c=(state.collections||[]).find(x=>x.id===p)}});
+};
+/* Preserve the existing card schema and validation. Add a second save action that reopens the same location. */
+const oldOpen=window.openCard;
+if(typeof oldOpen==='function')window.openCard=function(collection,...a){
+ oldOpen.call(this,collection,...a);
+ const b=$('modalBody')?.querySelector('button[onclick="saveCard()"]');
+ if(b)b.outerHTML='<div class="modal-actions-sticky"><button type="button" class="primary" onclick="saveCard()">ثبت</button><button type="button" onclick="saveCardAndNew()">ثبت و جدید</button></div>';
+};
+const oldSave=window.saveCard;
+window.saveCardAndNew=async function(){
+ const col=$('newCollection')?.value||'',type=$('newType')?.value||'flash';
+ const beforeCards=(state.cards||[]).length,beforeContents=(state.contents||[]).length;
+ if(typeof oldSave!=='function')return;
+ await oldSave.call(this);
+ const saved=(state.cards||[]).length>beforeCards||(state.contents||[]).length>beforeContents;
+ if(!saved)return;
+ window.openCard(col);
+ if($('newType')){$('newType').value=type;window.toggleCardFields?.()}
+};
+/* Build a hierarchical multi-select picker for combined tests. */
+let selected=new Set();
+function desc(id,out=new Set()){out.add(id);children(id).forEach(c=>desc(c.id,out));return out}
+function pickerNode(c){
+ const kids=children(c.id);
+ let s='<label class="picker-row"><input type="checkbox" class="test-collection-choice" value="'+esc(c.id)+'"> '+esc(c.icon||'📘')+' '+esc(c.name)+' <small>('+fa((state.cards||[]).filter(x=>x.collection===c.id).length)+' کارت)</small></label>';
+ if(kids.length)s+='<div class="picker-children">'+kids.map(pickerNode).join('')+'</div>';
+ return s;
+}
+function allowed(c){if(!selected.size)return true;for(const id of selected)if(desc(id).has(c.collection))return true;return false}
+function refreshCount(){const n=(state.cards||[]).filter(allowed).length;const el=$('testAvailableCount');if(el)el.textContent='تعداد کارت‌های محدوده انتخاب‌شده: '+fa(n)}
+function buildPicker(){
+ const old=$('testCollection');if(!old)return;old.style.display='none';
+ let p=$('multiTestCollectionPicker');if(!p){p=document.createElement('div');p.id='multiTestCollectionPicker';p.className='field';old.parentNode.insertBefore(p,old.nextSibling)}
+ p.innerHTML='<label>انتخاب چند مجموعه و زیرمجموعه برای آزمون ترکیبی</label><div class="collection-test-picker"><label class="picker-row"><input type="checkbox" id="testAllCollections"> همه مجموعه‌ها</label><div id="testCollectionTree">'+children(null).map(pickerNode).join('')+'</div></div><div class="collection-test-actions"><button type="button" id="clearTestCollections">پاک‌کردن انتخاب</button><small class="muted">انتخاب مجموعه اصلی، زیرمجموعه‌های آن را نیز شامل می‌شود.</small></div>';
+ p.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=selected.has(x.value));
+ $('testAllCollections').checked=selected.size===0;
+}
+function sync(){selected=new Set([...document.querySelectorAll('.test-collection-choice:checked')].map(x=>x.value));if($('testAllCollections'))$('testAllCollections').checked=selected.size===0;refreshCount()}
+document.addEventListener('change',e=>{
+ if(e.target.id==='testAllCollections'){document.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=false);selected.clear();refreshCount()}
+ if(e.target.classList?.contains('test-collection-choice'))sync();
+});
+document.addEventListener('click',e=>{if(e.target.id==='clearTestCollections'){document.querySelectorAll('.test-collection-choice').forEach(x=>x.checked=false);selected.clear();if($('testAllCollections'))$('testAllCollections').checked=true;refreshCount()}});
+const oldFill=window.fillSelects;
+if(typeof oldFill==='function')window.fillSelects=function(...a){const r=oldFill.apply(this,a);buildPicker();refreshCount();return r};
+const runWithSelection=fn=>function(...args){
+ if(!selected.size)return fn.apply(this,args);
+ const all=state.cards,chosen=all.filter(allowed);state.cards=chosen;
+ try{return fn.apply(this,args)}finally{state.cards=all}
+};
+if(typeof window.startTest==='function')window.startTest=runWithSelection(window.startTest);
+if(typeof window.startWrongTest==='function')window.startWrongTest=runWithSelection(window.startWrongTest);
+if(typeof window.startKnownTest==='function')window.startKnownTest=runWithSelection(window.startKnownTest);
+const oldGo2=window.go;
+if(typeof oldGo2==='function')window.go=function(p,...a){const r=oldGo2.call(this,p,...a);if(p==='tests')setTimeout(()=>{buildPicker();refreshCount()},0);return r};
+setTimeout(()=>{buildPicker();refreshCount();window.renderLibrary?.()},150);
+})();
+</script>
+
+
+<script id="workspace-final-adjustments">
+(()=>{
+ const header=document.querySelector('.top .actions button.primary[onclick*="go("]');
+ if(header){header.textContent='آزمون ترکیبی';header.setAttribute('onclick',"go('tests')");}
+ const oldGo=window.go;
+ if(typeof oldGo==='function')window.go=function(p,...args){
+   const next=p==='study'?'tests':p;
+   const result=oldGo.call(this,next,...args);
+   if(next==='tests')setTimeout(()=>{const sel=document.getElementById('testCollection');if(sel)sel.value='';window.updateTestCount?.()},0);
+   return result;
+ };
+ /* The combined-test picker is the sole scope selector; clear the legacy single-select filter. */
+ ['startTest','startWrongTest','startKnownTest'].forEach(name=>{
+   const fn=window[name];if(typeof fn!=='function'||fn.__combinedScope)return;
+   const wrapped=function(...args){const sel=document.getElementById('testCollection');const prior=sel?.value;if(sel)sel.value='';try{return fn.apply(this,args)}finally{if(sel)sel.value=prior||''}};
+   wrapped.__combinedScope=true;window[name]=wrapped;
+ });
+})();
+</script>
+
+
+<style id="scrollbar-and-bulk-actions">
+@media(min-width:761px){html,body,.app,.side,.main,.dialog,.collection-test-picker{scrollbar-width:none!important;-ms-overflow-style:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar,.app::-webkit-scrollbar,.side::-webkit-scrollbar,.main::-webkit-scrollbar,.dialog::-webkit-scrollbar,.collection-test-picker::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}}
+.bulk-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.bulk-toolbar input[type=checkbox],.bulk-item-check{width:auto;min-width:17px}.file-library-card{position:relative}.bulk-item-check-wrap{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.bulk-item-check-wrap input{width:auto}#bulkDeleteCountdown{color:var(--yellow);font-weight:700}
+</style>
+<script id="bulk-delete-and-quiz-count">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let pendingBulk=null,bulkTimer=null;
+function clearBulkTimer(){if(bulkTimer){clearInterval(bulkTimer);bulkTimer=null}}
+window.cancelBulkDelete=()=>{clearBulkTimer();pendingBulk=null;window.closeModal?.()};
+window.requestBulkDelete=(kind,ids)=>{
+ ids=[...new Set((ids||[]).filter(Boolean))];if(!ids.length)return window.toast?.('هیچ موردی برای حذف انتخاب نشده است.');
+ clearBulkTimer();pendingBulk={kind,ids};
+ const label=kind==='files'?'فایل':'عنوان';
+ const html='<p>تعداد <b>'+fa(ids.length)+'</b> '+label+' انتخاب شده است.</p><p class="muted">این عملیات قابل بازگشت نیست. دکمهٔ تأیید پس از ۱ ثانیه فعال می‌شود.</p><p id="bulkDeleteCountdown">۱ ثانیه تا فعال‌شدن تأیید</p><div class="actions"><button type="button" onclick="cancelBulkDelete()">انصراف</button><button type="button" id="confirmBulkDeleteButton" class="danger" disabled onclick="confirmBulkDelete()">تأیید حذف انتخاب‌شده‌ها</button></div>';
+ window.modal?.('تأیید حذف گروهی',html);
+ let left=1;bulkTimer=setInterval(()=>{left--;const el=$('bulkDeleteCountdown'),btn=$('confirmBulkDeleteButton');if(left>0){if(el)el.textContent=fa(left)+' ثانیه تا فعال‌شدن تأیید';return}clearBulkTimer();if(el)el.textContent='اکنون می‌توانی حذف را تأیید کنی.';if(btn)btn.disabled=false},1000);
+};
+window.confirmBulkDelete=async()=>{
+ if(!pendingBulk)return;const {kind,ids}=pendingBulk;clearBulkTimer();
+ if(kind==='files'){const remove=new Set(ids);state.files=(state.files||[]).filter(f=>!remove.has(f.id));(state.cards||[]).forEach(c=>{c.files=(c.files||[]).filter(id=>!remove.has(id))});await persist();window.renderFiles?.();window.renderCards?.()}
+ else if(kind==='contents'){const remove=new Set(ids);state.contents=(state.contents||[]).filter(c=>!remove.has(c.id));await persist();window.renderLibrary?.()}
+ pendingBulk=null;window.closeModal?.();window.toast?.('موارد انتخاب‌شده حذف شدند.');
+};
+const oldFiles=window.renderFiles;
+window.renderFiles=function(){
+ if(typeof oldFiles==='function')oldFiles();const host=$('filesList');if(!host)return;
+ let toolbar=$('fileBulkToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='fileBulkToolbar';toolbar.className='bulk-toolbar';host.parentNode.insertBefore(toolbar,host)}
+ const cards=[...host.querySelectorAll('.file-library-card')];
+ cards.forEach(card=>{if(card.querySelector('[data-bulk-file]'))return;const btn=card.querySelector('button[onclick^="previewFile("]'),id=btn?.getAttribute('onclick')?.match(/previewFile\('([^']+)'\)/)?.[1];if(!id)return;const label=document.createElement('label');label.className='bulk-item-check-wrap';label.innerHTML='<input type="checkbox" data-bulk-file value="'+String(id).replace(/["&<>]/g,'')+'"> انتخاب فایل';card.insertBefore(label,card.firstChild)});
+ toolbar.innerHTML='<label><input type="checkbox" id="selectAllFiles"> انتخاب همه</label><span id="selectedFilesCount" class="muted">۰ فایل انتخاب‌شده</span><button type="button" class="danger" id="deleteSelectedFiles">حذف انتخاب‌شده‌ها</button>';
+ const update=()=>{const checks=[...host.querySelectorAll('[data-bulk-file]')],chosen=checks.filter(x=>x.checked),count=$('selectedFilesCount');if(count)count.textContent=fa(chosen.length)+' فایل انتخاب‌شده';const all=$('selectAllFiles');if(all){all.checked=checks.length>0&&chosen.length===checks.length;all.indeterminate=chosen.length>0&&chosen.length<checks.length}const del=$('deleteSelectedFiles');if(del)del.disabled=!chosen.length};
+ toolbar.querySelector('#selectAllFiles').addEventListener('change',e=>{host.querySelectorAll('[data-bulk-file]').forEach(x=>x.checked=e.target.checked);update()});
+ host.addEventListener('change',e=>{if(e.target.matches('[data-bulk-file]'))update()});
+ toolbar.querySelector('#deleteSelectedFiles').addEventListener('click',()=>window.requestBulkDelete('files',[...host.querySelectorAll('[data-bulk-file]:checked')].map(x=>x.value)));update();
+};
+const oldLibrary=window.renderLibrary;
+window.renderLibrary=function(){
+ if(typeof oldLibrary==='function')oldLibrary();const host=$('contentList');if(!host)return;
+ let toolbar=$('contentBulkToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='contentBulkToolbar';toolbar.className='bulk-toolbar';host.parentNode.insertBefore(toolbar,host)}
+ const q=($('searchLibrary')?.value||'').toLowerCase(),f=$('filterCollection')?.value||'',visible=(state.contents||[]).filter(x=>(!q||String(x.title||'').toLowerCase().includes(q))&&(!f||x.collection===f)),rows=[...host.querySelectorAll('.item')];
+ rows.forEach((row,i)=>{if(row.querySelector('[data-bulk-content]'))return;const item=visible[i];if(!item)return;const label=document.createElement('label');label.className='bulk-item-check-wrap';label.innerHTML='<input type="checkbox" data-bulk-content value="'+String(item.id).replace(/["&<>]/g,'')+'"> انتخاب';row.insertBefore(label,row.firstChild)});
+ toolbar.innerHTML='<label><input type="checkbox" id="selectAllContents"> انتخاب همهٔ عناوین</label><span id="selectedContentsCount" class="muted">۰ عنوان انتخاب‌شده</span><button type="button" class="danger" id="deleteSelectedContents">حذف عنوان‌های انتخاب‌شده</button>';
+ const update=()=>{const checks=[...host.querySelectorAll('[data-bulk-content]')],chosen=checks.filter(x=>x.checked),count=$('selectedContentsCount');if(count)count.textContent=fa(chosen.length)+' عنوان انتخاب‌شده';const all=$('selectAllContents');if(all){all.checked=checks.length>0&&chosen.length===checks.length;all.indeterminate=chosen.length>0&&chosen.length<checks.length}const del=$('deleteSelectedContents');if(del)del.disabled=!chosen.length};
+ toolbar.querySelector('#selectAllContents').addEventListener('change',e=>{host.querySelectorAll('[data-bulk-content]').forEach(x=>x.checked=e.target.checked);update()});
+ host.addEventListener('change',e=>{if(e.target.matches('[data-bulk-content]'))update()});
+ toolbar.querySelector('#deleteSelectedContents').addEventListener('click',()=>window.requestBulkDelete('contents',[...host.querySelectorAll('[data-bulk-content]:checked')].map(x=>x.value)));update();
+};
+function setupOptionalCount(){
+ const count=$('testRoundCount');if(!count)return;const field=count.closest('.field');if(!field)return;const form=field.parentElement;let toggle=$('limitTestCount');
+ if(!toggle){const wrap=document.createElement('div');wrap.className='field';wrap.innerHTML='<label><input type="checkbox" id="limitTestCount" style="width:auto;margin-left:8px"> محدودکردن تعداد پرسش‌ها</label><small class="muted">اگر فعال نباشد، همهٔ کارت‌های مجموعه‌های انتخاب‌شده یک‌بار پرسیده می‌شوند.</small>';form.insertBefore(wrap,field);toggle=$('limitTestCount')}
+ field.style.display=toggle.checked?'grid':'none';if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('change',()=>{field.style.display=toggle.checked?'grid':'none'})}
+ // فیلد تعداد اصلی صفحه آزمون و تمرین حفظ می‌شود و مخفی نمی‌گردد.
+}
+const originalStart={test:window.startTest,wrong:window.startWrongTest,known:window.startKnownTest};
+function withOptionalCount(fn){return function(...args){
+ const input=$('testRoundCount'),toggle=$('limitTestCount');
+ if(input&&!toggle?.checked){const selected=[...document.querySelectorAll('.test-collection-choice:checked')].map(x=>x.value);
+  const hasDesc=(id,target)=>id===target||(state.collections||[]).filter(x=>(x.parent||null)===id).some(x=>hasDesc(x.id,target));
+  const allCards=(state.cards||[]).filter(c=>!selected.length||selected.some(id=>hasDesc(id,c.collection)));
+  input.value=String(Math.max(1,allCards.length));
+  const rounds=$('testRoundCountRounds');if(rounds)rounds.value='1';
+ }
+ return fn.apply(this,args);
+}}
+if(typeof originalStart.test==='function')window.startTest=withOptionalCount(originalStart.test);
+if(typeof originalStart.wrong==='function')window.startWrongTest=withOptionalCount(originalStart.wrong);
+if(typeof originalStart.known==='function')window.startKnownTest=withOptionalCount(originalStart.known);
+const oldFill=window.fillSelects;if(typeof oldFill==='function')window.fillSelects=function(...a){const r=oldFill.apply(this,a);setupOptionalCount();return r};
+setTimeout(()=>{window.renderFiles?.();window.renderLibrary?.();setupOptionalCount()},180);
+})();
+</script>
+
+
+<style id="dual-language-font-style">
+#dualLanguageFontPanel .font-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#dualLanguageFontPanel .font-choice-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+#dualLanguageFontPanel .font-choice-card h3{margin:0 0 10px}
+#dualLanguageFontPanel .font-preview{padding:10px;border:1px dashed var(--line);border-radius:10px;line-height:2;margin-top:8px;min-height:48px}
+#dualLanguageFontPanel input[type=file]{font-size:12px}
+@media(max-width:650px){#dualLanguageFontPanel .font-choice-grid{grid-template-columns:1fr}}
+</style>
+<script id="dual-persian-english-fonts">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const options=[
+ ['Tahoma','Tahoma'],['Arial','Arial'],['Verdana','Verdana'],['Georgia','Georgia'],
+ ['Times New Roman','Times New Roman'],['IranNastaliq','ایران نستعلیق'],['Vazirmatn','وزیرمتن'],
+ ['IRANSans','IRANSans'],['B Nazanin','B Nazanin'],['B Mitra','B Mitra'],['system-ui','فونت پیش‌فرض سیستم']
+];
+const esc=s=>String(s||'').replace(/["'\\\n\r]/g,'').trim();
+function prefs(){state.settings=state.settings||{};const p=state.settings;
+ if(!p.persianFont)p.persianFont=p.appFont&&p.appFont!=='custom'?p.appFont:'IranNastaliq';
+ if(!p.englishFont)p.englishFont='Tahoma';
+ if(!p.persianFontData&&p.appFont==='custom'&&p.customFontData)p.persianFontData=p.customFontData;
+ if(!Number.isFinite(+p.persianFontSize))p.persianFontSize=15;
+ if(!Number.isFinite(+p.englishFontSize))p.englishFontSize=15;
+ p.persianFontSize=Math.max(12,Math.min(22,+p.persianFontSize));
+ p.englishFontSize=Math.max(12,Math.min(22,+p.englishFontSize));
+ return p;
+}
+function makeSelect(id,value){
+ return '<select id="'+id+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+l+'</option>').join('')+'<option value="custom" '+(value==='custom'?'selected':'')+'>فونت بارگذاری‌شده</option></select>';
+}
+function applyDualFonts(){
+ const p=prefs(),styleId='dualLanguageFontFaces';$(styleId)?.remove();
+ const face=(family,local,data,range)=>{
+  const src=data?'url("'+data+'")':'local("'+esc(local)+'")';
+  return '@font-face{font-family:"'+family+'";src:'+src+';font-style:normal;font-weight:normal;unicode-range:'+range+'}';
+ };
+ const latin='U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF';
+ const arabic='U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669,U+06F0-06F9';
+ const css=face('StudyDualFont',p.englishFont,p.englishFontData,latin)+face('StudyDualFont',p.persianFont,p.persianFontData,arabic)+
+ 'body,body *{font-family:"StudyDualFont",Tahoma,"Segoe UI",sans-serif!important}body{font-size:'+p.persianFontSize+'px!important}[lang="en"],[dir="ltr"]{font-size:'+p.englishFontSize+'px!important}';
+ const st=document.createElement('style');st.id=styleId;st.textContent=css;document.head.append(st);
+}
+function refresh(){
+ const p=prefs();
+ if($('persianFontSelect'))$('persianFontSelect').value=p.persianFontData?'custom':p.persianFont;
+ if($('englishFontSelect'))$('englishFontSelect').value=p.englishFontData?'custom':p.englishFont;
+ if($('persianFontFile'))$('persianFontFile').value='';
+ if($('englishFontFile'))$('englishFontFile').value='';
+ if($('persianFontFileName'))$('persianFontFileName').textContent=p.persianFontData?'فونت فارسی بارگذاری شده است':'فونت فارسی از فونت‌های نصب‌شده انتخاب می‌شود.';
+ if($('englishFontFileName'))$('englishFontFileName').textContent=p.englishFontData?'فونت انگلیسی بارگذاری شده است':'فونت انگلیسی از فونت‌های نصب‌شده انتخاب می‌شود.';
+ if($('persianFontSize'))$('persianFontSize').value=p.persianFontSize;
+ if($('englishFontSize'))$('englishFontSize').value=p.englishFontSize;
+ if($('persianFontSizeValue'))$('persianFontSizeValue').textContent=p.persianFontSize+'px';
+ if($('englishFontSizeValue'))$('englishFontSizeValue').textContent=p.englishFontSize+'px';
+}
+function installPanel(){
+ if(!$('settings')||$('dualLanguageFontPanel'))return;
+ const panel=document.createElement('div');panel.className='card';panel.id='dualLanguageFontPanel';panel.style.marginTop='14px';
+ const p=prefs();
+ panel.innerHTML='<h2>تنظیم جداگانه فونت فارسی و انگلیسی</h2><p class="muted">فونت فارسی فقط برای حروف فارسی و عربی و فونت انگلیسی برای حروف لاتین اعمال می‌شود؛ حتی اگر هر دو زبان در یک جمله باشند.</p><div class="font-choice-grid">'+
+ '<div class="font-choice-card"><h3>فونت فارسی</h3><div class="field"><label for="persianFontSelect">انتخاب فونت فارسی</label>'+makeSelect('persianFontSelect',p.persianFontData?'custom':p.persianFont)+'</div><div class="field"><label for="persianFontFile">بارگذاری فونت فارسی (TTF / OTF / WOFF)</label><input id="persianFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><small id="persianFontFileName" class="muted"></small></div><div class="font-preview" lang="fa" dir="rtl">نمونه متن فارسی: آموزش، یادگیری و واژه‌ها</div></div>'+
+ '<div class="font-choice-card"><h3>فونت انگلیسی</h3><div class="field"><label for="englishFontSelect">انتخاب فونت انگلیسی</label>'+makeSelect('englishFontSelect',p.englishFontData?'custom':p.englishFont)+'</div><div class="field"><label for="englishFontFile">بارگذاری فونت انگلیسی (TTF / OTF / WOFF)</label><input id="englishFontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><small id="englishFontFileName" class="muted"></small></div><div class="font-preview" lang="en" dir="ltr">English font preview: Vocabulary, Learning, Flashcards</div></div></div>'+
+ '<div class="font-choice-grid" style="margin-top:14px"><div class="font-choice-card"><h3>اندازه متن فارسی</h3><label for="persianFontSize">بزرگ و کوچک کردن نوشته‌های فارسی: <b id="persianFontSizeValue">15px</b></label><input id="persianFontSize" type="range" min="12" max="22" step="1" value="15"></div><div class="font-choice-card"><h3>اندازه متن انگلیسی</h3><label for="englishFontSize">بزرگ و کوچک کردن نوشته‌های انگلیسی: <b id="englishFontSizeValue">15px</b></label><input id="englishFontSize" type="range" min="12" max="22" step="1" value="15"></div></div>'+
+ '<div class="actions" style="margin-top:12px"><button type="button" class="primary" id="saveDualFonts">ذخیره و اعمال دو فونت</button><button type="button" id="resetDualFonts">بازنشانی فونت‌ها</button></div><p class="muted">می‌توانی برای هر زبان فونت نصب‌شده را انتخاب کنی یا فایل فونت جداگانه بارگذاری کنی. فایل‌ها در حافظه همین برنامه ذخیره می‌شوند.</p>';
+ $('settings').append(panel);
+ /* Remove the previous single-font controls so there is only one clear place to manage fonts. */
+ ['appFontChoice','appFontFile','appFontSelect','customAppFont'].forEach(id=>{const el=$(id);if(el){const field=el.closest('.field');if(field)field.style.display='none'}});
+ const legacyWrap=$('customFontWrap');if(legacyWrap)legacyWrap.style.display='none';
+ $('saveDualFonts').addEventListener('click',async()=>{
+  const p=prefs(),pf=$('persianFontSelect').value,ef=$('englishFontSelect').value;
+  p.persianFontSize=Math.max(12,Math.min(22,+$('persianFontSize').value||15));
+  p.englishFontSize=Math.max(12,Math.min(22,+$('englishFontSize').value||15));
+  const pfile=$('persianFontFile').files[0],efile=$('englishFontFile').files[0];
+  if(pf==='custom'&&!pfile&&!p.persianFontData)return toast('برای فونت فارسی، فایل فونت را انتخاب کن.');
+  if(ef==='custom'&&!efile&&!p.englishFontData)return toast('برای فونت انگلیسی، فایل فونت را انتخاب کن.');
+  if(pfile&&pfile.size>5*1024*1024)return toast('حجم فونت فارسی باید کمتر از ۵ مگابایت باشد.');
+  if(efile&&efile.size>5*1024*1024)return toast('حجم فونت انگلیسی باید کمتر از ۵ مگابایت باشد.');
+  const read=file=>new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(file)});
+  try{
+   if(pfile){p.persianFontData=await read(pfile);p.persianFont='custom'}else if(pf!=='custom'){p.persianFont=pf;delete p.persianFontData}
+   if(efile){p.englishFontData=await read(efile);p.englishFont='custom'}else if(ef!=='custom'){p.englishFont=ef;delete p.englishFontData}
+   p.appFont=p.persianFont==='custom'?'IranNastaliq':p.persianFont;
+   await persist();applyDualFonts();refresh();toast('فونت فارسی و انگلیسی جداگانه ذخیره و اعمال شدند.');
+  }catch(e){toast('ذخیره فونت‌ها انجام نشد.')}
+ });
+ $('resetDualFonts').addEventListener('click',async()=>{
+  const p=prefs();p.persianFont='IranNastaliq';p.englishFont='Tahoma';p.persianFontSize=15;p.englishFontSize=15;delete p.persianFontData;delete p.englishFontData;delete p.customFontData;
+  await persist();applyDualFonts();refresh();toast('فونت فارسی و انگلیسی به حالت پیش‌فرض برگشتند.');
+ });
+ refresh();applyDualFonts();
+ let sizeSaveTimer=null;['persianFontSize','englishFontSize'].forEach(id=>$(id)?.addEventListener('input',()=>{const p=prefs();p.persianFontSize=+$('persianFontSize').value;p.englishFontSize=+$('englishFontSize').value;refreshSizeLabels();applyDualFonts();clearTimeout(sizeSaveTimer);sizeSaveTimer=setTimeout(()=>persist(),350)}));
+ function refreshSizeLabels(){if($('persianFontSizeValue'))$('persianFontSizeValue').textContent=$('persianFontSize').value+'px';if($('englishFontSizeValue'))$('englishFontSizeValue').textContent=$('englishFontSize').value+'px'}
+}
+const start=()=>{try{installPanel();applyDualFonts()}catch(e){console.error(e)}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,500),{once:true});else setTimeout(start,500);
+const oldPersist=window.persist;
+if(typeof oldPersist==='function'&&!oldPersist.__dualFontWrapped){
+ const wrapped=async function(...args){const result=await oldPersist.apply(this,args);if($('dualLanguageFontPanel'))applyDualFonts();return result};
+ wrapped.__dualFontWrapped=true;window.persist=wrapped;
+}
+})();
+</script>
+
+<style id="collection-content-link-style">.collection-content-link{display:flex;justify-content:flex-start;margin:8px 0 2px;padding-right:42px}.collection-content-link button{font-size:12px;padding:7px 11px;color:var(--cyan);border-style:dashed}@media(max-width:650px){.collection-content-link{padding-right:0}}</style>
+<style id="nested-library-levels-style">
+.collection-node-head .actions .nested-add{padding:7px 10px;font-size:12px;border-style:dashed;color:var(--cyan)}
+.collection-node-head .actions{flex-wrap:wrap}
+@media(max-width:650px){.collection-node-head .actions{width:100%}.collection-node-head .actions button{flex:1 1 auto}}
+</style>
+<script id="nested-library-levels-v2">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+function parentOf(c){return c?.parent||c?.parentId||null}
+function collectionPath(c){
+ const parts=[],seen=new Set();let cur=c;
+ while(cur&&!seen.has(cur.id)){seen.add(cur.id);parts.unshift(String(cur.name||''));cur=(state.collections||[]).find(x=>x.id===parentOf(cur))}
+ return parts.join(' / ');
+}
+function decorateParentOptions(){
+ const sel=$('cParent');if(!sel)return;
+ [...sel.options].forEach(opt=>{
+  if(!opt.value){opt.textContent='بدون والد (مجموعه اصلی)';return}
+  const c=(state.collections||[]).find(x=>x.id===opt.value);
+  if(c){const depth=collectionPath(c).split(' / ').length-1;opt.textContent='　'.repeat(Math.min(depth,6))+'↳ '+collectionPath(c)}
+ });
+}
+const originalNewCollection=window.newCollection;
+if(typeof originalNewCollection==='function'&&!originalNewCollection.__nestedLevels){
+ const wrapped=function(parentId=''){
+  originalNewCollection.apply(this,arguments);
+  const sel=$('cParent');
+  if(sel){
+   decorateParentOptions();
+   if(parentId&&[...sel.options].some(o=>o.value===parentId))sel.value=parentId;
+  }
+  const title=$('modalTitle');if(title&&parentId)title.textContent='ساخت زیرمجموعه';
+ };
+ wrapped.__nestedLevels=true;window.newCollection=wrapped;
+}
+window.createNestedCollection=function(parentId){
+ const parent=(state.collections||[]).find(c=>c.id===parentId);
+ if(!parent)return window.toast?.('مجموعه والد پیدا نشد.');
+ window.newCollection(parentId);
+};
+const originalRender=window.renderLibrary;
+if(typeof originalRender==='function'&&!originalRender.__nestedLevels){
+ const wrapped=function(...args){
+  const result=originalRender.apply(this,args);
+  const host=$('collectionList');if(!host)return result;
+  host.querySelectorAll('.collection-node').forEach(node=>{
+   if(node.querySelector(':scope > .collection-node-head .nested-add'))return;
+   const id=node.getAttribute('data-cnode');
+   const actions=node.querySelector(':scope > .collection-node-head .actions');
+   if(!id||!actions)return;
+   const btn=document.createElement('button');
+   btn.type='button';btn.className='nested-add';btn.textContent='＋ زیرمجموعه';
+   btn.title='ساخت یک سطح پایین‌تر در همین مجموعه';
+   btn.addEventListener('click',()=>window.createNestedCollection(id));
+   actions.insertBefore(btn,actions.firstChild);
+  });
+  return result;
+ };
+ wrapped.__nestedLevels=true;window.renderLibrary=wrapped;
+}
+setTimeout(()=>{decorateParentOptions();window.renderLibrary?.()},220);
+})();
+</script>
+
+
+<script id="persistent-test-history-v1">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let sessionResults=new Map(),sessionSource='آزمون معمولی',savingFinish=false;
+function historyStore(){state.testHistory=Array.isArray(state.testHistory)?state.testHistory:[];return state.testHistory}
+function snapshotCard(c){return {id:c.id,front:c.front||'',back:c.back||'',frontAudio:c.frontAudio||'',backAudio:c.backAudio||'',collection:c.collection||'',starred:!!c.starred}}
+function beginSession(label){sessionResults=new Map();const customName=String($('testName')?.value||'').trim();sessionSource=customName||label||'آزمون معمولی';savingFinish=false}
+window.beginTestSession=beginSession;
+['startTest','startWrongTest','startKnownTest'].forEach(name=>{
+ const original=window[name];if(typeof original!=='function')return;
+ window[name]=function(...args){beginSession(name==='startWrongTest'?'تمرین کارت‌های بلدنبوده':name==='startKnownTest'?'تمرین کارت‌های بلدبودم':'آزمون معمولی');return original.apply(this,args)}
+});
+const originalGrade=window.gradeTest;
+if(typeof originalGrade==='function')window.gradeTest=async function(ok){
+ const c=(typeof testQueue!=='undefined'?testQueue:[])[typeof testIndex!=='undefined'?testIndex:-1];
+ if(c)sessionResults.set(c.id,{ok:!!ok,side:c._testSide||'front',answeredAt:Date.now()});
+ return originalGrade.apply(this,arguments)
+};
+function closeRepeatHistoryMenu(){const old=document.getElementById('repeatHistoryPopover');if(old)old.remove()}
+function openRepeatHistoryMenu(button,id){
+ closeRepeatHistoryMenu();
+ const menu=document.createElement('div');menu.id='repeatHistoryPopover';menu.setAttribute('role','dialog');
+ menu.style.cssText='position:fixed;z-index:2147483647;width:300px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0005;direction:rtl;pointer-events:auto;box-sizing:border-box';
+ menu.innerHTML='<div style="font-weight:800;margin:2px 4px 10px">نوع پرسش‌های مجدد</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px"><button type="button" data-repeat-kind="correct" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--green)">درست‌ها</button><button type="button" data-repeat-kind="wrong" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--red)">غلط‌ها</button><button type="button" data-repeat-kind="all" style="padding:9px 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)">همه</button></div><div class="field"><label>نام این نوبت</label><input data-repeat-name type="text" maxlength="80" placeholder="نام آزمون (اختیاری)"></div><div class="field"><label>تعداد پرسش</label><select data-repeat-count><option value="all">همه پرسش‌های انتخاب‌شده</option><option value="10" selected>۱۰ پرسش</option><option value="custom">تعداد دلخواه</option></select></div><div class="field" data-repeat-custom-wrap style="display:none"><label>تعداد دلخواه</label><input data-repeat-custom type="number" min="1" max="500" value="20"></div><div class="field"><label>زمان هر پرسش (ثانیه؛ صفر = بدون محدودیت)</label><input data-repeat-timer type="number" min="0" value="'+esc($('testTimer')?.value||'0')+'"></div><div class="field"><label>تعداد دور مرور</label><select data-repeat-rounds><option value="1">۱ دور</option><option value="2">۲ دور</option><option value="3">۳ دور</option><option value="5">۵ دور</option></select></div><div class="field"><label>ترتیب کارت‌ها</label><select data-repeat-order><option value="random" selected>تصادفی</option><option value="ordered">عادی · ترتیب قبلی</option></select></div><div class="field"><label>جهت پرسش</label><select data-repeat-direction><option value="forward">پرسش سپس پاسخ</option><option value="reverse">پاسخ سپس پرسش</option><option value="alternate">یکی‌درمیان</option><option value="random">تصادفی برای هر کارت</option></select></div><div class="field"><label style="display:flex;align-items:center;gap:8px"><input data-repeat-autoplay type="checkbox" '+($('testAutoPlay')?.checked===false?'':'checked')+' style="width:auto"> پخش خودکار صوت</label></div><div class="muted" data-repeat-count-hint style="font-size:11px;margin:3px 2px 10px">انتخاب کن: درست‌ها، غلط‌ها یا همه پرسش‌ها.</div><button type="button" data-repeat-start class="primary" style="width:100%">شروع آزمون</button>';
+ menu.dataset.repeatId=id;menu.tabIndex=0;document.body.appendChild(menu);
+ const count=menu.querySelector('[data-repeat-count]'),wrap=menu.querySelector('[data-repeat-custom-wrap]');
+ count.addEventListener('change',()=>wrap.style.display=count.value==='custom'?'grid':'none');
+ // Bind menu controls directly so the start action does not depend on document-level delegation.
+ menu.querySelectorAll('[data-repeat-kind]').forEach(choice=>choice.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();menu.dataset.repeatKind=choice.dataset.repeatKind;
+  menu.querySelectorAll('[data-repeat-kind]').forEach(b=>{b.style.outline=b===choice?'2px solid var(--cyan)':'none'});
+  menu.querySelector('[data-repeat-count-hint]').textContent='نوع انتخاب‌شده: '+(choice.dataset.repeatKind==='correct'?'پرسش‌های درست':choice.dataset.repeatKind==='wrong'?'پرسش‌های غلط':'همه پرسش‌ها')+'؛ تنظیمات را مشخص کن و شروع آزمون را بزن.';
+ }));
+ menu.querySelector('[data-repeat-start]').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!menu.dataset.repeatKind){toast('ابتدا درست‌ها، غلط‌ها یا همه را انتخاب کن.');return}
+  const countMode=count.value;
+  const amount=countMode==='all'?null:countMode==='custom'?Math.max(1,Math.min(500,Number(menu.querySelector('[data-repeat-custom]').value)||1)):10;
+  const settings={name:menu.querySelector('[data-repeat-name]').value.trim(),count:amount,timer:Math.max(0,Number(menu.querySelector('[data-repeat-timer]').value)||0),rounds:Math.max(1,Math.min(5,Number(menu.querySelector('[data-repeat-rounds]').value)||1)),order:menu.querySelector('[data-repeat-order]').value,direction:menu.querySelector('[data-repeat-direction]').value,autoPlay:menu.querySelector('[data-repeat-autoplay]').checked};
+  const started=window.repeatTestHistory(menu.dataset.repeatId,menu.dataset.repeatKind,settings);
+  if(started)closeRepeatHistoryMenu();
+ });
+ // Keep wheel and keyboard scrolling inside the popover; do not let the page scroll listener dismiss it.
+ menu.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+ menu.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.stopPropagation();if(e.key==='PageDown'||e.key==='PageUp'||e.key==='Home'||e.key==='End'){e.preventDefault();if(e.key==='Home')menu.scrollTop=0;else if(e.key==='End')menu.scrollTop=menu.scrollHeight;else menu.scrollTop+=e.key==='PageDown'?menu.clientHeight*.8:-menu.clientHeight*.8;}}});
+ const rect=button.getBoundingClientRect();
+ const viewportH=window.visualViewport?.height||window.innerHeight;
+ const viewportW=window.visualViewport?.width||window.innerWidth;
+ menu.style.maxHeight=Math.max(160,viewportH-24)+'px';
+ const width=menu.offsetWidth,height=menu.offsetHeight;
+ const right=Math.max(8,Math.min(viewportW-rect.right,viewportW-width-8));
+ const preferredTop=rect.top-height-8;
+ const top=Math.max(12,Math.min(viewportH-height-12,preferredTop<12?rect.bottom+8:preferredTop));
+ menu.style.right=right+'px';menu.style.top=top+'px';
+}
+function renderHistory(){
+ const host=$('testHistoryList');if(!host)return;
+ const records=historyStore();
+ if(!records.length){host.innerHTML='<div class="empty">هنوز آزمونی در تاریخچه ذخیره نشده است.</div>';closeRepeatHistoryMenu();return}
+ host.innerHTML=records.slice().sort((a,b)=>b.created-a.created).map(r=>'<div class="item" style="align-items:center;gap:9px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+esc(r.title||'آزمون')+(r.pinned?' <span style="color:var(--yellow)" title="نشان‌دار و محفوظ">★</span>':'')+'</b><div class="muted">'+esc(new Date(r.created).toLocaleString('fa-IR'))+' · '+fa(r.total)+' پرسش · <span style="color:var(--green)">بلد بودم '+fa(r.known)+'</span> · <span style="color:var(--red)">بلد نبودم '+fa(r.wrong)+'</span></div></div><button type="button" data-rename-history="'+esc(r.id)+'" title="تغییر نام آزمون" style="height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:0 12px">✎ نام</button><button type="button" data-pin-history="'+esc(r.id)+'" aria-label="'+(r.pinned?'برداشتن نشان':'نشان‌دار کردن')+'" title="'+(r.pinned?'برداشتن نشان':'نشان‌دار کردن و حفظ آزمون')+'" style="width:42px;height:40px;border:1px solid '+(r.pinned?'var(--yellow)':'var(--line)')+';border-radius:12px;background:var(--panel2);color:var(--yellow);font-size:20px;cursor:pointer">'+(r.pinned?'★':'☆')+'</button><button type="button" data-repeat-menu="'+esc(r.id)+'" aria-label="گزینه‌های پرسش مجدد" title="انتخاب و مرور این آزمون" style="width:42px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-size:23px;cursor:pointer;line-height:1">⋯</button></div>').join('');
+ host.querySelectorAll('[data-rename-history]').forEach(btn=>btn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const item=historyStore().find(x=>x.id===btn.dataset.renameHistory);if(!item)return;const next=prompt('نام جدید آزمون:',item.title||'آزمون');if(next===null)return;const title=next.trim();if(!title){toast('نام آزمون نمی‌تواند خالی باشد.');return}item.title=title.slice(0,80);await persist();renderHistory();toast('نام آزمون تغییر کرد.')}));
+ host.querySelectorAll('[data-pin-history]').forEach(btn=>btn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const item=historyStore().find(x=>x.id===btn.dataset.pinHistory);if(!item)return;item.pinned=!item.pinned;await persist();renderHistory();toast(item.pinned?'آزمون نشان‌دار شد و از حذف خودکار محفوظ ماند.':'نشان آزمون برداشته شد؛ اکنون جزو ۲۰ آزمون عادی است.')}));
+ host.querySelectorAll('[data-repeat-menu]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const id=btn.getAttribute('data-repeat-menu');const current=document.getElementById('repeatHistoryPopover');if(current&&current.dataset.repeatId===id){closeRepeatHistoryMenu();return}openRepeatHistoryMenu(btn,id)}));
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#repeatHistoryPopover')&&!e.target.closest('[data-repeat-menu]'))closeRepeatHistoryMenu();
+});
+window.addEventListener('resize',()=>{const menu=document.getElementById('repeatHistoryPopover');if(!menu)return;const rect=menu.getBoundingClientRect();const vh=window.visualViewport?.height||window.innerHeight;const vw=window.visualViewport?.width||window.innerWidth;menu.style.maxHeight=Math.max(160,vh-24)+'px';menu.style.top=Math.max(12,Math.min(vh-menu.offsetHeight-12,rect.top))+'px';menu.style.right=Math.max(8,Math.min(vw-menu.offsetWidth-8,parseFloat(menu.style.right)||8))+'px';});
+// Scrolling the page must never dismiss the repeat menu; it closes only on outside click or explicit toggle.
+window.repeatTestHistory=function(id,kind='all',settings={}){
+ try{
+  const record=historyStore().find(x=>String(x.id)===String(id));
+  if(!record||!Array.isArray(record.cards)||!record.cards.length){toast('این آزمون در تاریخچه پیدا نشد.');return false}
+  const baseKind=String(kind||'all').replace(/-(random|ordered)$/,'');
+  let selected=record.cards.filter(item=>baseKind==='correct'?item.ok===true:baseKind==='wrong'?item.ok===false:true);
+  if(settings.order!=='ordered')selected.sort(()=>Math.random()-.5);
+  const requested=Number(settings.count);
+  if(Number.isFinite(requested)&&requested>0)selected=selected.slice(0,requested);
+  if(!selected.length){toast(baseKind==='correct'?'در این آزمون پرسش درستی برای مرور وجود ندارد.':baseKind==='wrong'?'در این آزمون پرسش غلطی برای مرور وجود ندارد.':'در این آزمون پرسشی برای مرور وجود ندارد.');return false}
+  const cards=selected.map(item=>{
+   const live=state.cards.find(c=>String(c.id)===String(item.cardId));
+   const snapshot=item.snapshot&&typeof item.snapshot==='object'?item.snapshot:null;
+   const card=live?{...live}:snapshot?{...snapshot}:{};
+   if(!card.id&&item.cardId)card.id=item.cardId;
+   return card;
+  }).filter(c=>c&&c.id);
+  if(!cards.length){toast('اطلاعات کارت‌های این آزمون در دسترس نیست.');return false}
+  const label=baseKind==='correct'?'پاسخ‌های درست':baseKind==='wrong'?'پاسخ‌های غلط':'همه پرسش‌ها';
+  const name=String(settings.name||('مرور مجدد · '+label+' · '+(record.title||'آزمون قبلی'))).trim();
+  if($('testName'))$('testName').value=name;
+  if($('testTimer'))$('testTimer').value=String(Math.max(0,Number(settings.timer)||0));
+  if($('testCount'))$('testCount').value=String(cards.length);
+  if($('testRoundCount'))$('testRoundCount').value=String(cards.length);
+  if($('testRoundCountRounds'))$('testRoundCountRounds').value=String(Math.max(1,Math.min(5,Number(settings.rounds)||1)));
+  if($('testOrder'))$('testOrder').value=settings.order==='ordered'?'ordered':'random';
+  if($('testDirection'))$('testDirection').value=['forward','reverse','alternate','random'].includes(settings.direction)?settings.direction:'forward';
+  if($('testAutoPlay'))$('testAutoPlay').checked=settings.autoPlay!==false;
+  state.settings=state.settings||{};
+  state.settings.testAutoPlay=settings.autoPlay!==false;
+  state.settings.testDirection=$('testDirection')?.value||'forward';
+  clearInterval(testTimer);testTimer=null;
+  document.body.classList.remove('quiz-active');
+  go('tests');
+  if(typeof window.prepareTestSession!=='function')throw new Error('تابع شروع آزمون بارگذاری نشده است');
+  window.prepareTestSession(cards);
+  void persist();
+  return true;
+ }catch(error){
+  console.error('Repeat test launch failed:',error);
+  toast('شروع آزمون ناموفق بود: '+(error&&error.message?error.message:'خطای نامشخص'));
+  document.body.classList.remove('quiz-active');
+  return false;
+ }
+};
+
+const originalFinish=window.finishTest;
+if(typeof originalFinish==='function')window.finishTest=async function(){
+ if(savingFinish)return;
+ savingFinish=true;
+ const results=sessionResults;
+ const cards=(testBaseQueue||[]).map(c=>{const result=results.get(c.id);return {cardId:c.id,snapshot:snapshotCard(c),side:result?.side||c._testSide||'front',ok:!!result?.ok}});
+ const total=cards.length,known=cards.filter(x=>x.ok).length,wrong=total-known;
+ if(total){const records=historyStore();records.push({id:uid(),created:Date.now(),title:sessionSource,total,known,wrong,cards,pinned:false});const pinned=records.filter(r=>r.pinned);const ordinary=records.filter(r=>!r.pinned).sort((a,b)=>a.created-b.created).slice(-20);state.testHistory=[...pinned,...ordinary].sort((a,b)=>a.created-b.created);await persist()}
+ originalFinish.apply(this,arguments);renderHistory()
+};
+function install(){
+ const tests=$('tests'),area=$('testArea');if(!tests||!area)return;
+ if(!$('testHistoryPanel')){const panel=document.createElement('div');panel.className='card';panel.id='testHistoryPanel';panel.style.marginTop='15px';panel.innerHTML='<h2>تاریخچه آزمون‌ها</h2><p class="muted">۲۰ آزمون عادی آخر نگه داشته می‌شوند؛ آزمون‌های نشان‌دار جدا از این محدودیت محفوظ می‌مانند. برای هر آزمون نام دلخواه بگذار؛ آزمون انتخابی را با ترتیب تصادفی یا ترتیب قبلی دوباره مرور کن.</p><div id="testHistoryList"></div>';area.before(panel)}
+ renderHistory()
+}
+const oldGo=window.go;
+if(typeof oldGo==='function'&&!oldGo.__historyRefresh){const wrapped=function(){const result=oldGo.apply(this,arguments);if(arguments[0]==='tests')renderHistory();return result};wrapped.__historyRefresh=true;window.go=wrapped}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,300),{once:true});else setTimeout(install,300);
+})();
+</script>
+
+<style id="test-launcher-modal-style">
+#testLaunchOverlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;background:#050b14c9;direction:rtl}
+#testLaunchOverlay.open{display:flex}
+#testLaunchDialog{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--panel,#16243a);color:var(--text,#f4f7fb);border:1px solid var(--line,#29435d);border-radius:18px;padding:20px;box-shadow:0 22px 65px #0008}
+#testLaunchDialog h2{margin:0 0 7px;font-size:19px}
+#testLaunchDialog .launch-sub{color:var(--muted,#aab8ca);font-size:12px;line-height:1.8;margin-bottom:17px}
+#testLaunchDialog .field{margin-bottom:13px}
+#testLaunchDialog .launch-actions{display:flex;gap:9px;margin-top:18px}
+#testLaunchDialog .launch-actions button{flex:1}
+#testLaunchDialog .launch-choice{font-size:12px;color:var(--muted,#aab8ca)}
+@media(max-width:520px){#testLaunchDialog{padding:16px}}
+</style>
+<div id="testLaunchOverlay" aria-hidden="true">
+ <section id="testLaunchDialog" role="dialog" aria-modal="true" aria-labelledby="testLaunchTitle">
+  <h2 id="testLaunchTitle">تنظیمات شروع آزمون</h2>
+  <div class="launch-sub">روش نمایش و تعداد پرسش‌ها را انتخاب کن؛ سپس آزمون را شروع کن.</div>
+  <div class="field"><label for="launchCountMode">تعداد پرسش‌ها</label>
+   <select id="launchCountMode"><option value="10" selected>۱۰ پرسش</option><option value="all">یک دور کامل · همه کارت‌های محدوده</option><option value="custom">تعداد دلخواه</option></select>
+  </div>
+  <div class="field" id="launchCustomCountWrap" style="display:none"><label for="launchCustomCount">تعداد دلخواه</label><input id="launchCustomCount" type="number" min="1" max="500" value="20" inputmode="numeric"></div>
+  <div class="field"><label for="launchOrder">ترتیب پرسش‌ها</label>
+   <select id="launchOrder"><option value="ordered" selected>عادی · به ترتیب کارت‌ها</option><option value="random">تصادفی</option></select>
+  </div>
+  <div class="field"><label for="launchDirection">جهت پرسش</label>
+   <select id="launchDirection"><option value="forward" selected>سؤال ← سپس جواب</option><option value="reverse">جواب ← سپس سؤال</option></select>
+  </div>
+  <div class="launch-actions"><button type="button" id="launchCancel">انصراف</button><button type="button" class="primary" id="launchConfirm">شروع آزمون</button></div>
+ </section>
+</div>
+<script id="test-launcher-modal-v1">(()=>{ "use strict"; /* تنظیمات اصلی صفحه آزمون و تمرین بدون تغییر و قابل‌نمایش باقی می‌مانند. */ })();</script>
 
 </body></html>
